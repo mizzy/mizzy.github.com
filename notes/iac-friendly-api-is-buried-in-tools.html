@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている - notes</title>
+<meta name="description" content="IaCツールは作る・読む・比べる・直すを繰り返すので、1回呼んで終わるプログラムには見えないAPIの癖に当たる。Carinaで当たった癖と、ツール側の手当てを並べる。">
+<meta property="og:title" content="IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mizzy.org/notes/iac-friendly-api-is-buried-in-tools.html">
+<meta property="og:image" content="https://mizzy.org/notes/ogp/iac-friendly-api-is-buried-in-tools.png">
+<meta property="og:description" content="IaCツールは作る・読む・比べる・直すを繰り返すので、1回呼んで終わるプログラムには見えないAPIの癖に当たる。Carinaで当たった癖と、ツール側の手当てを並べる。">
+<meta property="og:site_name" content="notes — mizzy.org">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている">
+<meta name="twitter:image" content="https://mizzy.org/notes/ogp/iac-friendly-api-is-buried-in-tools.png">
+<link rel="stylesheet" href="/notes/notes.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+  /* 1回呼んで終わるSDKと、繰り返すIaCツールの対比 */
+  .loop text { font-family: var(--sans); font-size: 13px; fill: var(--text); }
+  .loop .box { fill: var(--surface); stroke: var(--rule); }
+  .loop .ln  { stroke: var(--muted); fill: none; }
+  .loop .hot { stroke: var(--accent); fill: none; }
+  .loop .cap { font-size: 12px; fill: var(--muted); }
+  .loop .hotlbl { font-size: 12px; fill: var(--accent); }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="rule">
+    <a class="home" href="/notes/">notes</a>
+    <span class="spacer"></span>
+    <a href="https://mizzy.org/">mizzy.org</a>
+  </div>
+</header>
+
+<article class="note">
+  <h1>IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている</h1>
+  <p class="meta">
+    <span class="epistemic interpretation">解釈</span>
+    出典: <a href="https://x.com/tokuhirom/status/2126689911587881250">tokuhiromさんのポスト</a>(2026-11-28)、YAPC::Tokyo 2026「<a href="https://fortee.jp/yapc-tokyo-2026/proposal/b4868636-f1e9-4fa0-b2cb-17671037e423">IaCツールをつくってわかった、使う側からは見えなかった難しさ</a>」の材料
+    <span class="dates"><time datetime="2026-11-29">2026-11-29</time> 作成</span>
+  </p>
+
+  <p>tokuhiromさんが、クラウドAPIの開発者が「IaCツールで扱いやすいAPIとは何か」を知る機会はまだほとんどなく、だから改善の余地が大きい、と<a href="https://x.com/tokuhirom/status/2126689911587881250">書いていた</a>。YAPC::Tokyo 2026の発表と同じ日のポストである。</p>
+
+  <p>発表の結論で「ツールはAPIを呼んでいるだけ → APIの癖をツールが吸収してくれている」と書いたのは、ちょうどこの裏返しになっている。<strong>吸収しているから、使う側からもAPIを作る側からも見えない。</strong>条件は文書ではなく、各providerのリトライやoverrideのコードの中にしか書かれていない。</p>
+
+  <h2>なぜIaCツールだけに見える基準があるのか</h2>
+
+  <p>SDKでAPIを呼ぶプログラムは、たいてい1回呼んで、返ってきた値を使って終わる。IaCツールは同じリソースに対して「作る → 読む → コードと比べる → 直す」を何度も繰り返す。比べる相手はAPIが返す値なので、1回で終わるプログラムには効かない性質が効いてくる。</p>
+
+  <figure>
+    <svg class="loop" viewBox="0 0 540 230" role="img" aria-label="左はSDKのプログラムで、APIを1回呼んで結果を使って終わる。右はIaCツールで、作る、読む、比べる、直すをAPIに対して繰り返す。読むと比べるの間で、作った直後に読めるか、書いた値と同じ形で返るか、が効く">
+      <text x="20" y="24" class="cap">SDKのプログラム</text>
+      <rect class="box" x="20" y="44" width="120" height="40" rx="3"/>
+      <text x="80" y="69" text-anchor="middle">呼ぶ</text>
+      <rect class="box" x="20" y="124" width="120" height="40" rx="3"/>
+      <text x="80" y="149" text-anchor="middle">結果を使う</text>
+      <line class="ln" x1="80" y1="84" x2="80" y2="124"/>
+      <text x="80" y="194" text-anchor="middle" class="cap">1回で終わる</text>
+
+      <text x="250" y="24" class="cap">IaCツール</text>
+      <rect class="box" x="250" y="44" width="110" height="40" rx="3"/>
+      <text x="305" y="69" text-anchor="middle">作る・直す</text>
+      <rect class="box" x="250" y="124" width="110" height="40" rx="3"/>
+      <text x="305" y="149" text-anchor="middle">読む</text>
+      <rect class="box" x="400" y="124" width="110" height="40" rx="3"/>
+      <text x="455" y="149" text-anchor="middle">コードと比べる</text>
+      <line class="ln" x1="305" y1="84" x2="305" y2="124"/>
+      <line class="hot" x1="360" y1="144" x2="400" y2="144"/>
+      <path class="ln" d="M455 124 V64 H360"/>
+      <text x="380" y="198" class="hotlbl">作った直後に読めるか</text>
+      <text x="380" y="216" class="hotlbl">書いた値と同じ形で返るか</text>
+
+    </svg>
+  </figure>
+
+  <p>ほかに、失敗したとき何が起きたかがわかるか、「成功」が本当に反映を意味するか、スキーマが機械で読めて正しいか、も効く。どれも1回呼んで終わるプログラムでは問題になりにくいので、APIを作る側が気付く機会は少ない。</p>
+
+  <h2>Carinaで当たった癖</h2>
+
+  <div class="scroll narrow">
+  <table class="compare">
+    <thead><tr><th>IaCツールがほしい性質</th><th>崩れていた例</th><th>ツール側の手当て</th></tr></thead>
+    <tbody>
+      <tr><td>作ったら読める</td><td>ACMの<code>RequestCertificate</code>は成功してARNを返すが、直後には証明書の属性が読めない。Cloud ControlでS3バケットのCreateがSUCCESSなのに直後のreadがnot_found(carina#3913)</td><td>読めるまで待つ。TerraformもAWS providerで<code>RetryWhenNewResourceNotFound</code>を14サービス・57ファイルで使っている</td></tr>
+      <tr><td>失敗したとき、作られたかがわかる</td><td>Cloud Controlは失敗箇所を自由文の<code>StatusMessage</code>にしか書かない。同じAccessDeniedが作る前にも作った後にも出る(carina#3567)。IDつきのFAILEDが返ったのに何も作られていなかった(carina#3951)</td><td>エラーコードではなく「identifierが返ったか」で判定し、作られた可能性があればstateに残す</td></tr>
+      <tr><td>作る前に識別子を決められる</td><td>GitHubのwebhook・deploy key・rulesetは、GitHubが振るIDでしか特定できない。terraform-provider-githubの88種類のうち29種類はstateなしでは扱えない(carina#4047)</td><td>stateを持つ</td></tr>
+      <tr><td>書いた値がそのまま返る</td><td>ACMの<code>key_algorithm</code>は<code>RSA_2048</code>で作ると<code>RSA-2048</code>で返る(aws#474)。ECRの<code>kms_key</code>にエイリアスを書くとARNで返る(awscc#541)。IAMポリシーの要素の並びが読むたびに変わる(aws#535)</td><td>正規化して比べる。比べ方を型ごとに変える</td></tr>
+      <tr><td>更新の成功は反映を意味する</td><td>S3の<code>ObjectLockEnabled</code>をCloud Controlで更新するとSUCCESSが返り、何も変わらない(awscc#419、cloudformation-coverage-roadmap#1040)</td><td>更新後に読み直し、反映されていなければ部分成功にする</td></tr>
+      <tr><td>消し方が一様</td><td>属性を消す方法がAPIごとに違う。デフォルト値を送る(SQSの<code>visibility_timeout</code>)、リセット用の指定を送る(VPCエンドポイントの<code>ResetPolicy</code>)、戻し方が文書にない(SQSの<code>policy</code>)(aws#674)</td><td>属性ごとに調べて書く</td></tr>
+      <tr><td>部分更新の意味が明確</td><td>Lambdaの<code>auto_publish</code>は書き込み専用で、変更した属性だけ送ると指定なしと解釈される(carina#3981)</td><td>書き込み専用の属性は毎回送り直す</td></tr>
+      <tr><td>同時に2つ持てるかがわかる</td><td>名前が一意かどうかをAPIが宣言していない。primaryIdentifierから自動判定すると47中38が誤り(awscc#441)</td><td>リソースごとに手書きの表を持つ</td></tr>
+      <tr><td>スキーマが機械可読で正しい</td><td>CloudFront Distributionの列挙型16種のうち、スキーマで宣言されているのは4種で残りは説明文の中(awscc#242)。Smithyで必須の印がない属性がある。必要な権限の一覧に誤検知も見逃しもある(#3540・#3541)。Route 53のRecordSetはスキーマがあるのにCloud Controlで作れない</td><td>説明文から拾う、overrideを手書きする</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>行ごとの詳しい話は別のノートにある。失敗の分け方は<a href="/notes/create-failure-is-classified-by-what-is-known.html">createの失敗は「外部世界について何が分かっているか」で分ける</a>、識別子は<a href="/notes/identity-is-what-the-engine-considers-the-same-resource.html">identityは「何を同一資源と見なすか」の規則であり、stateとは独立軸である</a>、比べ方は<a href="/notes/type-directed-equality.html">等価判定は正規形へ簡約してから型ごとに行う</a>、黙って何も変わらない更新は<a href="/notes/silent-drop-is-the-worst-failure-mode.html">黙って捨てるのは、落とすことより悪い</a>、スキーマは<a href="/notes/schema-vocabulary-is-the-ceiling.html">プロトコルで型が潰れるのは共通で、差はschemaの型語彙にある</a>。</p>
+
+  <h2>改善の余地は「APIを作る側では安く、ツール側では高い」</h2>
+
+  <p>この表の多くは、APIを作る側で直せば1回で済む。失敗しても識別子を返す、冪等トークンを受け付ける、値を正規形で返す、列挙をスキーマに書く。ツール側で吸収すると、providerごと・リソースごとに同じ手当てを書き直すことになる。TerraformとCarinaが<code>RetryWhenNewResourceNotFound</code>相当をそれぞれ独立に持っているのがその証拠である。</p>
+
+  <p>ツールを作ると、この非対称が反例として次々に出てくる。AWS以外のproviderを書くのも、同じ表をAWS以外で埋める作業になる。<a href="/notes/new-provider-is-a-counterexample-search.html">providerを増やすのは対応範囲の拡大ではなく、モデルへの反例探しである</a></p>
+
+  <div class="accuracy">
+    <h2>根拠の確度</h2>
+    <p>表の事例はすべてYAPC::Tokyo 2026の発表準備で、issueとコードを一次ソースとして確認したもの(発表の1・2・6・7・8章)。<code>RetryWhenNewResourceNotFound</code>の使用箇所数は発表準備時点(2026年11月)のterraform-provider-awsで数えた値。「IaCツールだけに見える基準がある」という整理と、「APIを作る側では安い」という見立ては自分の解釈で、APIを作る側のコストは確かめていない(要確認)。tokuhiromさんのポストが発表を受けたものかは本人に確かめていない。</p>
+  </div>
+
+  <nav class="links">
+    <h2>関連</h2>
+    <ul>
+      <li><a href="/notes/create-failure-is-classified-by-what-is-known.html">createの失敗は「外部世界について何が分かっているか」で分ける</a></li>
+      <li><a href="/notes/provider-discretion-vs-typed-authority.html">Terraformはproviderに裁量を渡し、Carinaは型で取り上げる</a></li>
+      <li><a href="/notes/identity-is-what-the-engine-considers-the-same-resource.html">identityは「何を同一資源と見なすか」の規則であり、stateとは独立軸である</a></li>
+      <li><a href="/notes/type-directed-equality.html">等価判定は正規形へ簡約してから型ごとに行う</a></li>
+      <li><a href="/notes/silent-drop-is-the-worst-failure-mode.html">黙って捨てるのは、落とすことより悪い</a></li>
+      <li><a href="/notes/schema-vocabulary-is-the-ceiling.html">プロトコルで型が潰れるのは共通で、差はschemaの型語彙にある</a></li>
+      <li><a href="/notes/new-provider-is-a-counterexample-search.html">providerを増やすのは対応範囲の拡大ではなく、モデルへの反例探しである</a></li>
+      <li><a href="/notes/change-events-should-speak-the-state-vocabulary.html">クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである</a></li>
+    </ul>
+  </nav>
+
+  <p class="tags">
+    <a href="/notes/#tag-iac">#iac</a>
+    <a href="/notes/#tag-api">#api</a>
+    <a href="/notes/#tag-provider">#provider</a>
+    <a href="/notes/#tag-carina">#carina</a>
+  </p>
+</article>
+</body>
+</html>

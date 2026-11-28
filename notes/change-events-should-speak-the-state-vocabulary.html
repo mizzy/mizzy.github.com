@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである - notes</title>
+<meta name="description" content="refreshを変更量に比例させるには、クラウドの変更イベントがstate上のどのリソースのことかを名指せる必要がある。AWSの監査ログでそれを類似度で補おうとした研究と、Kubernetesのwatchという手本。">
+<meta property="og:title" content="クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mizzy.org/notes/change-events-should-speak-the-state-vocabulary.html">
+<meta property="og:image" content="https://mizzy.org/notes/ogp/change-events-should-speak-the-state-vocabulary.png">
+<meta property="og:description" content="refreshを変更量に比例させるには、クラウドの変更イベントがstate上のどのリソースのことかを名指せる必要がある。AWSの監査ログでそれを類似度で補おうとした研究と、Kubernetesのwatchという手本。">
+<meta property="og:site_name" content="notes — mizzy.org">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである">
+<meta name="twitter:image" content="https://mizzy.org/notes/ogp/change-events-should-speak-the-state-vocabulary.png">
+<link rel="stylesheet" href="/notes/notes.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+  /* Kubernetesのlist+watchとrefreshの対応図 */
+  .lw text { font-family: var(--sans); font-size: 13px; fill: var(--text); }
+  .lw .mono { font-family: var(--mono); font-size: 12px; }
+  .lw .box { fill: var(--surface); stroke: var(--rule); }
+  .lw .ev  { fill: var(--accent); }
+  .lw .ln  { stroke: var(--muted); fill: none; }
+  .lw .gone { stroke: var(--accent-2); fill: none; stroke-dasharray: 4 3; }
+  .lw .cap { font-size: 12px; fill: var(--muted); }
+  .lw .gonelbl { font-size: 12px; fill: var(--accent-2); }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="rule">
+    <a class="home" href="/notes/">notes</a>
+    <span class="spacer"></span>
+    <a href="https://mizzy.org/">mizzy.org</a>
+  </div>
+</header>
+
+<article class="note">
+  <h1>クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである</h1>
+  <p class="meta">
+    <span class="epistemic normative">規範的主張</span>
+    出典: ブログ「<a href="https://mizzy.org/blog/2022/03/24/1/">Terraform State Refreshの高速化手法と実装</a>」(2022-03-24)、京都大学での研究発表資料(2022-08〜2023-04)、DICOMO 2023「クラウドのサービス構成管理の検証プロセスにおいてギャップの特定を即座に行う手法の提案」、<a href="https://kubernetes.io/docs/reference/using-api/api-concepts/">Kubernetes API Concepts</a>、<a href="https://docs.aws.amazon.com/config/latest/APIReference/API_ConfigurationItem.html">AWS Config ConfigurationItem</a>、<a href="https://docs.cloud.google.com/logging/docs/audit/understanding-audit-logs">Google Cloud: Understanding audit logs</a>
+    <span class="dates"><time datetime="2026-11-29">2026-11-29</time> 作成</span>
+  </p>
+
+  <p><a href="/notes/iac-friendly-api-is-buried-in-tools.html">IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている</a>では、作る・読む・比べるのためのAPIの性質を並べた。refreshにも同じ話がある。refreshを「全リソースを読み直す」から「変わったものだけ読み直す」に変えるには、クラウドが変更イベントを配信している必要がある。そして配信されていても、<strong>IaCのstateと突き合わせられる形でなければ使えない</strong>。</p>
+
+  <p>ツール側の設計(イベントを購読してdirtyなものだけ読む、反エントロピーで補う)は<a href="/notes/dirty-bit-for-the-cloud.html">クラウドのdirty bitはAPI呼び出しログではなくリソース指向の変更フィードである</a>に書いた。ここではクラウド側に何が必要かを書く。</p>
+
+  <h2>ツール側で吸収しようとして、行き詰まった</h2>
+
+  <p>2022年から2023年にかけて、Terraform state refreshを短くする方法を<a href="https://mizzy.org/blog/2022/03/24/1/">ブログ</a>と研究で追いかけた。</p>
+
+  <div class="scroll narrow">
+  <table class="compare">
+    <thead><tr><th>試したこと</th><th>結果</th></tr></thead>
+    <tbody>
+      <tr><td>イベントでstateを常に最新にする(<a href="https://github.com/mizzy/tfrefresh">tfrefresh</a>)。CloudWatch EventsからLambdaを起動し、<code>terraform refresh -target</code>で更新する</td><td>実装も運用も重く、実用的ではないと判断した</td></tr>
+      <tr><td>実行前に、前回以降の変更をCloudTrailから拾う</td><td>stateが最終更新時刻を持っていないなど、Terraformの仕様上難しかった</td></tr>
+      <tr><td>コードの差分からrefresh対象を絞る(<a href="https://github.com/mizzy/tfdiff">tfdiff</a>)</td><td>手軽だが、コード外の変更は拾えない</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>上の2つが止まった理由は同じで、<strong>イベントがstate上のどのリソースのことか、決められなかった</strong>。AWSの監査ログは<code>eventSource</code>と<code>eventName</code>の組ごとに識別名のキーが違う。S3の<code>CreateBucket</code>なら<code>bucketName</code>で、Terraformの<code>aws_s3_bucket</code>では<code>bucket</code>に対応する。こうした対応に規則がなく、Terraform providerのバージョンでも変わる。</p>
+
+  <p>研究ではこれを類似度で解こうとした。イベントとstate上のリソースをどちらも文書とみなし、レーベンシュタイン距離、Bag of Words、TF-IDFで近いものを探して、対応ルールの表づくりを支援する。Sock ShopをTerraformに移植した環境(イベント461件、リソース101個)で測ると、Createは当たりやすいが、UpdateとDeleteは情報が少なく当たりにくかった。</p>
+
+  <p>振り返ると、これは<strong>APIの癖をツールの側で吸収しようとする試みそのもの</strong>だった。機械学習まで持ち出したのは、クラウドが識別子を一様に言ってくれないからである。</p>
+
+  <h2>監査ログに求めた2つの要件</h2>
+
+  <p>DICOMO 2023では、監査ログからstateとのずれを特定するための要件を2つに絞り、クラウド3社を調べた。</p>
+
+  <ol>
+    <li>ログに記録された操作が、構成管理システムによる変更かどうか識別できる</li>
+    <li>ログに記録された操作対象が、構成管理データベース(state)上のどれに対応するか識別できる</li>
+  </ol>
+
+  <div class="scroll narrow">
+  <table class="compare">
+    <thead><tr><th>クラウド</th><th>要件1(誰が)</th><th>要件2(どれが)</th></tr></thead>
+    <tbody>
+      <tr><td>AWS</td><td>○</td><td>×</td></tr>
+      <tr><td>Google Cloud</td><td>○</td><td>○</td></tr>
+      <tr><td>Azure</td><td>△</td><td>○</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>AWSが要件2を満たさないのは、リソースを一意に識別するキーがサービスごとに違うためである。Google Cloudの監査ログは<code>protoPayload.resourceName</code>に<code>projects/PROJECT_ID/zones/ZONE/instances/VM_NAME</code>のような完全修飾の名前を持つ。</p>
+
+  <h2>IaCのrefreshに使える変更イベントの条件</h2>
+
+  <p>研究の2要件に、その後に考えたことを足すと、条件は次のようになる。</p>
+
+  <div class="scroll narrow">
+  <table class="compare">
+    <thead><tr><th>条件</th><th>無いと</th><th>近いもの</th></tr></thead>
+    <tbody>
+      <tr><td><strong>どのリソースか、読むAPIと同じ識別子で言う</strong></td><td>サービスごとの対応表が要る</td><td>AWS Configの<code>resourceType</code>+<code>resourceId</code>、Cloud Controlの型+primary identifier、Google Cloudの<code>resourceName</code></td></tr>
+      <tr><td>誰の変更か言う</td><td>自分のapplyと外部の変更を分けられない</td><td>監査ログの呼び出し元</td></tr>
+      <tr><td>書き込みだけを流せる</td><td>読み取りも含む全API呼び出しで量が膨らむ</td><td>AWS Configの構成変更、EventBridgeのルールでの絞り込み</td></tr>
+      <tr><td>取りこぼしたことがわかる</td><td>黙ってずれる</td><td>Kubernetesの<code>resourceVersion</code>と410 Gone</td></tr>
+      <tr><td>イベントを受けて読めば、変更後の状態が読める</td><td>読み直しても古い値を掴む</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>1行目が最も効く。これさえあれば、対応づけは表引きになり、類似度も機械学習も要らない。</p>
+
+  <h2>Kubernetesのwatchが「あるべき形」の実例になっている</h2>
+
+  <p>Kubernetesのcontrollerは、IaCと同じく「あるべき状態と実際の状態を比べて直す」ループで動く。そしてAPIがそのための配信を最初から持っている。</p>
+
+  <figure>
+    <svg class="lw" viewBox="0 0 620 190" role="img" aria-label="listで全リソースとresourceVersionを取り、そのversionからwatchを始める。watchはリソース単位の変更を流す。履歴が切れると410 Goneが返り、listからやり直す。listはrefreshの全読み直しに、watchは変更イベントに当たる">
+      <rect class="box" x="20" y="50" width="130" height="44" rx="3"/>
+      <text x="85" y="70" text-anchor="middle">list</text>
+      <text x="85" y="86" text-anchor="middle" class="mono">resourceVersion</text>
+      <line class="ln" x1="150" y1="72" x2="590" y2="72"/>
+      <text x="370" y="40" text-anchor="middle" class="cap">watch: そのversion以降の変更を、リソース単位で流す</text>
+      <circle class="ev" cx="210" cy="72" r="5"/>
+      <circle class="ev" cx="260" cy="72" r="5"/>
+      <circle class="ev" cx="340" cy="72" r="5"/>
+      <circle class="ev" cx="400" cy="72" r="5"/>
+      <text x="480" y="66" class="gonelbl">410 Gone</text>
+      <path class="gone" d="M500 76 V140 H85 V94"/>
+      <text x="290" y="158" text-anchor="middle" class="gonelbl">履歴が切れたら、listからやり直す</text>
+      <text x="95" y="122" class="cap">= 全部読み直す</text>
+      <text x="300" y="100" text-anchor="middle" class="cap">= 変更イベント</text>
+    </svg>
+  </figure>
+
+  <p>これはrefreshそのものである。一覧が全リソースの読み直しに、watchが変更イベントに当たる。違いは、<strong>一覧とイベントが同じ語彙で、取りこぼしをサーバが告げてくれる</strong>ことにある。だから410を受けたときだけ全部読み直せばよく、それ以外は変更量に比例するコストで済む。<a href="/notes/bounded-staleness-is-what-you-can-buy.html">買えるのは「有界の古さ＋変更量比例のコスト＋applyでの最終検証」である</a></p>
+
+  <p>クラウドのAPIには、全サービスにまたがるこの形が無い。監査ログは呼び出しの記録で、リソースの状態の流れではない。</p>
+
+  <div class="accuracy">
+    <h2>根拠の確度</h2>
+    <p>2022年のブログ、研究発表資料、DICOMO 2023の要件と3社の対応表は自分のもの。対応表はDICOMO 2023の論文原稿にある2023年時点の調査で、今の各社の仕様では確かめ直していない(要確認: Azureの要件1が△の理由は原稿に書いていない)。Google Cloudの<code>resourceName</code>の形、AWS Configの<code>resourceType</code>/<code>resourceId</code>、Kubernetesの<code>resourceVersion</code>と410 Goneは各公式ドキュメントで確認した。</p>
+    <p>条件表のうち「誰の変更か」「書き込みだけ」「取りこぼし」「読めば変更後の状態」の4行と、Kubernetesのwatchを手本とする見立ては、研究の後に考えた自分の解釈である。イベントを受けた直後に読んで変更後の状態が返るかは、どのクラウドについても確かめていない。</p>
+  </div>
+
+  <nav class="links">
+    <h2>関連</h2>
+    <ul>
+      <li><a href="/notes/iac-friendly-api-is-buried-in-tools.html">IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている</a></li>
+      <li><a href="/notes/dirty-bit-for-the-cloud.html">クラウドのdirty bitはAPI呼び出しログではなくリソース指向の変更フィードである</a></li>
+      <li><a href="/notes/world-acquisition-is-the-bottleneck.html">「信頼できるworld = 全リソースの同期GET」という等式をほどく</a></li>
+      <li><a href="/notes/bounded-staleness-is-what-you-can-buy.html">買えるのは「有界の古さ＋変更量比例のコスト＋applyでの最終検証」である</a></li>
+      <li><a href="/notes/ownership-proves-you-need-not-read.html">排他所有が証明できれば読まなくてよい</a></li>
+      <li><a href="/notes/absolute-state-over-coalescing-channel.html">まとめられる通り道にトグルを流してはいけない</a></li>
+    </ul>
+  </nav>
+
+  <p class="tags">
+    <a href="/notes/#tag-iac">#iac</a>
+    <a href="/notes/#tag-api">#api</a>
+    <a href="/notes/#tag-state">#state</a>
+    <a href="/notes/#tag-refresh">#refresh</a>
+    <a href="/notes/#tag-分散システム">#分散システム</a>
+  </p>
+</article>
+</body>
+</html>
