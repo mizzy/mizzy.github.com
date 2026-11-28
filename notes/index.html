@@ -109,6 +109,22 @@
 </div>
 
 <div class="cards">
+  <a class="card normative" href="/notes/change-events-should-speak-the-state-vocabulary.html" data-tags="iac api state refresh 分散システム">
+    <span class="rule" aria-hidden="true"></span>
+    <span class="body">
+      <h2>クラウドの変更イベントは、stateと同じ語彙でリソースを名指すべきである</h2>
+      <p>refreshを変更量に比例させるには、変更イベントがstate上のどのリソースのことかを名指せる必要がある。AWSの監査ログで類似度に頼った研究と、Kubernetesのwatchという手本。</p>
+      <span class="tags"><span>#iac</span> <span>#api</span> <span>#state</span> <span>#refresh</span> <span>#分散システム</span></span>
+    </span>
+  </a>
+  <a class="card interpretation" href="/notes/iac-friendly-api-is-buried-in-tools.html" data-tags="iac api provider carina">
+    <span class="rule" aria-hidden="true"></span>
+    <span class="body">
+      <h2>IaCツールで扱いやすいAPIの条件は、ツールの実装の中に埋もれている</h2>
+      <p>IaCツールは作る・読む・比べる・直すを繰り返すので、1回呼んで終わるプログラムには見えないAPIの癖に当たる。癖はproviderのコードが吸収していて、APIを作る側には届かない。</p>
+      <span class="tags"><span>#iac</span> <span>#api</span> <span>#provider</span> <span>#carina</span></span>
+    </span>
+  </a>
   <a class="card verified" href="/notes/ref-carina-issue-index.html" data-tags="参照 issue carina">
     <span class="rule" aria-hidden="true"></span>
     <span class="body">
