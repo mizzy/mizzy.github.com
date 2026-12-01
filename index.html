@@ -11,16 +11,16 @@
     <meta name="Hatena::Bookmark" content="nocomment"/>
     <link rel="author" href="https://www.hatena.ne.jp/MIZZY/"/>
     <!-- OGP -->
-    <meta property="og:title" content="AIの時代だからこそ、強い型付けのIaCツールをつくっている"/>
+    <meta property="og:title" content="Sapporo.sre #1とTechRAMEN 2026 Conferenceに参加した"/>
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content="https://mizzy.org/blog/2026/11/02/2/"/>
-    <meta property="og:image" content="https://mizzy.org/blog/2026/11/02/2/ogp.png"/>
-    <meta property="og:description" content="AIがあれば型は要らない、と主張する人や、IaCは要らない、と主張する人がいる。多数派ではないと思うけど。自分はむしろ、強い型付けをコンセプトにしたIaCツール、 Carina をつくっている。 AIがあればIaCは要らない、という話を最初…"/>
+    <meta property="og:url" content="https://mizzy.org/blog/2026/12/01/1/"/>
+    <meta property="og:image" content="https://mizzy.org/blog/2026/12/01/1/ogp.png"/>
+    <meta property="og:description" content="Sapporo.sre #1 と TechRAMEN 2026 Conference への参加メモというか旅行記録。 参加のきっかけ TechRAMEN 2026 Conferenceは、今年の2月、 福岡Rubyist会議05 に参加した…"/>
     <meta property="og:site_name" content="Gosuke Miyashita"/>
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="AIの時代だからこそ、強い型付けのIaCツールをつくっている"/>
-    <meta name="twitter:image" content="https://mizzy.org/blog/2026/11/02/2/ogp.png"/>
+    <meta name="twitter:title" content="Sapporo.sre #1とTechRAMEN 2026 Conferenceに参加した"/>
+    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/01/1/ogp.png"/>
     <link rel="alternate" type="application/rss+xml" href="/atom.xml"/>
     <link rel="stylesheet" href="/css/base.css" type="text/css" media="screen, projection"/>
     <link rel="stylesheet" href="/css/chroma.css" type="text/css"/>
@@ -49,611 +49,397 @@
     </header>
     <article>
       <h1>
-        <a href="/blog/2026/11/02/2">
-          AIの時代だからこそ、強い型付けのIaCツールをつくっている
+        <a href="/blog/2026/12/01/1">
+          Sapporo.sre #1とTechRAMEN 2026 Conferenceに参加した
         </a>
       </h1>
       <div class="byline">
-        2 November 2026
+        1 December 2026
       </div>
       <p>
-        AIがあれば型は要らない、と主張する人や、IaCは要らない、と主張する人がいる。多数派ではないと思うけど。自分はむしろ、強い型付けをコンセプトにしたIaCツール、
-        <a href="https://github.com/carina-rs/carina">
-          Carina
+        <a href="https://sapporo-sre.connpass.com/event/401691/">
+          Sapporo.sre #1
         </a>
-        をつくっている。
+        と
+        <a href="https://fortee.jp/techramen-26-conf">
+          TechRAMEN 2026 Conference
+        </a>
+        への参加メモというか旅行記録。
+      </p>
+      <h2>
+        参加のきっかけ
+      </h2>
+      <p>
+        TechRAMEN 2026 Conferenceは、今年の2月、
+        <a href="https://regional.rubykaigi.org/fukuoka05/">
+          福岡Rubyist会議05
+        </a>
+        に参加した際、北海道からいらしていた
+        <a href="https://x.com/lemonade_37">
+          はる
+        </a>
+        さんにお誘いいただき参加することに。
       </p>
       <p>
-        AIがあればIaCは要らない、という話を最初に見たときは、正直こう思っただけだった。
+        元々、11/19に旭川空港経由で富良野入りする旅程を組んでいたのだが、同日にSapporo.sre #1が開催されることを知り、新千歳空港経由で札幌入りし、Sapporo.sre #1に参加して1泊してから翌日富良野に移動、という旅程に変更した。
+      </p>
+      <h2>
+        Day -1（Sapporo.sre #1）
+      </h2>
+      <p>
+        久々の
+        <a href="https://scrapbox.io/ruby-jp/%E6%81%B5%E5%BA%AD%E3%81%AA%E3%81%86">
+          恵庭なう
+        </a>
+        をした。
       </p>
       <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2116755457411080208"></a>
+        <a href="https://x.com/gosukenator/status/2123279051431510063"></a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
       <p>
-        その後、ymotongpooさんが、IaCがなくならない理由について筋道立てた記事を書いた。また、tadsanさんとnishioさんの型に関するツイートも流れてきたので、それらに絡めて、自分がなぜAIの時代に型付きのIaCツールをつくっているのかを書いておく。
-      </p>
-      <p>
-        ついでに、nishioさんが提案していた「LLMが生成した最初のコードが型エラーになる確率」を、Carinaの開発ログから実際に測ってみた。
-      </p>
-      <hr />
-      <h2>
-        ymotongpooさんの記事
-      </h2>
-      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Fymotongpoo.hatenablog.com%2Fentry%2F2026%2F11%2F02%2F093500" frameborder="0" scrolling="no"></iframe>
-      <p>
-        発端は、James Ward氏が2026年10月31日にXに投稿した「IaC is dead」。AIがシステムのソースコードと実際のインフラを読めば、変更の内容も承認の可否も判断できるので、望ましい構成をコードとして書いておく必要はない、という主張とのこと。
-      </p>
-      <p>
-        ymotongpooさんの記事は、これに対して、IaCがこれまで何を担ってきたのかを整理し直している。TL;DRから引用する。
-      </p>
-      <blockquote>
-        <p>
-          IaCは、望ましい状態をコードとして残す、意図を記録する役割と、状態を保持して差分を計算し、適用する、実行基盤としての役割を担ってきました。
-        </p>
-      </blockquote>
-      <p>
-        そして、AIに変更を任せるには少なくとも4つの条件が要る、としている。
-      </p>
-      <ol>
-        <li>
-          現在の状態の把握
-        </li>
-        <li>
-          部分的な失敗に耐える収束
-        </li>
-        <li>
-          検証できる目標の状態
-        </li>
-        <li>
-          適用前の差分と承認
-        </li>
-      </ol>
-      <blockquote>
-        <p>
-          このうち最初の2つはプラットフォームが担えますが、残りの2つは望ましい状態を記録したものがなければ満たせません。
-        </p>
-      </blockquote>
-      <p>
-        Kubernetesはクラスタの内側で、実行基盤としての役割をプラットフォームに組み込んだけど、利用者は今もマニフェストを書いてGitで管理している。AIが記述を書くようになっても、承認し、再現し、元に戻すための記述は残る。だいたいそういう話で、自分もこの整理には全面的に同意する。
-      </p>
-      <hr />
-      <h2>
-        Serverspecが出てきた
-      </h2>
-      <p>
-        記事の中で、Serverspecが、サーバーのあるべき状態をテストとして書いて、実際の状態を確かめる試みとして紹介されていた。それだけでなく、脚注には自分のことも書かれていて、
-      </p>
-      <blockquote>
-        <p>
-          執筆時点ではフリーランスのソフトウェアエンジニアで、余暇に、Rustで書かれた型付きのIaCツールであるCarinaを開発しています。
-        </p>
-      </blockquote>
-      <p>
-        と、Carinaまで紹介してもらっていた。ありがとうございます。
-      </p>
-      <p>
-        自分の中では、ServerspecとCarinaはつながっている。Serverspecは、あるべき状態をテストとして書いて、実際の状態がそれと合っているかを、適用した後に確かめるもの。Carinaの型は、望ましい状態の記述そのものに誤りがないかを、適用する前に確かめるもの。どちらも「意図を書いて、機械に確かめさせる」という点では同じで、確かめる対象とタイミングが違う。
-      </p>
-      <hr />
-      <h2>
-        もう1つの役割：クラウドのバッドノウハウを吸収する
-      </h2>
-      <p>
-        ymotongpooさんの整理は「意図の記録」と「実行基盤」の2つだけど、IaCツールにはもう1つ、クラウドのバッドノウハウを吸収する、という面もあると思っている。
-      </p>
-      <p>
-        バッドノウハウは高林哲さんの言葉で、「ソフトウェアを使いこなすためには必要だが、本来は知りたくもない、ソフトウェアの設計次第では不要なはずのノウハウのこと。」（
-        <a href="https://gihyo.jp/dev/serial/01/alpha-geek/0007">
-          gihyo.jpのインタビュー記事
+        当日、札幌に到着してからSapporo.sre #1の開始時間まで時間があるので、徒歩で思い出の地巡り（北大 → 北高 → 高校時代の下宿があった場所 → 北27条公園通り → 北24条の
+        <a href="https://miyoshino-sapporo.jp/">
+          みよしの
         </a>
-        の注より）。クラウドのAPIを正しく叩くには、こういう知識がいろいろ要る。たとえば、
-      </p>
-      <ul>
-        <li>
-          作ったばかりのIAMロールを指定してVPC Flow Logを作ろうとすると、IAMの結果整合性のせいで、まだロールを引き受けられずに失敗することがある。Carinaのawsプロバイダーでは、
-          <code>Unable to assume IAM role</code>
-          などのエラーメッセージを見分けて、5秒おきに最大12回まで試している
-        </li>
-        <li>
-          作成に成功したはずのリソースが、直後に読みにいくと見つからないことがある。awsccプロバイダーで、S3バケットの作成が成功したのに、直後の読み込みでは
-          <code>not_found</code>
-          が返ってきた（
-          <a href="https://github.com/carina-rs/carina/issues/4168">
-            carina#4168
-          </a>
-          ）。今は、読めるようになるまで、デフォルトで最大2分待つようにしている
-        </li>
-        <li>
-          IAMの信頼ポリシーのprincipalにロールのARNを書くと、AWSは保存時にそれをロールの一意ID（
-          <code>AROA...</code>
-          ）に変換する（表示するときはARNに戻す）。権限昇格を防ぐための
-          <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html">
-            仕様
-          </a>
-          だけど、参照先のロールを削除して作り直すと、ポリシーは新しいロールには効かなくなり、ARNに戻せない古い一意IDがそのまま見えるようになる。planにはARNと
-          <code>AROA...</code>
-          の差分として出てくるけど、それだけでは何が起きているのか分からない（
-          <a href="https://github.com/carina-rs/carina-provider-aws/issues/381">
-            carina-provider-aws#381
-          </a>
-          、これはまだ吸収しきれていない）
-        </li>
-        <li>
-          Cloud ControlのS3バケットのスキーマでは、
-          <code>ObjectLockEnabled</code>
-          は作成後も変更できる属性になっていて、S3のAPIを直接使えば既存のバケットでも有効にできる。なのに、Cloud ControlのUpdateResourceで変更すると、成功が返ってくるのに、実際には何も変わらない。以前のCarinaは、これをそのまま適用済みとして記録していた。今は、更新後に読み直して、変更した属性が反映されていなければ部分的な成功として報告するようにしている（
-          <a href="https://github.com/carina-rs/carina-provider-awscc/issues/419">
-            carina-provider-awscc#419
-          </a>
-          ）
-        </li>
-      </ul>
-      <p>
-        IaCツールがなければ、こういったバッドノウハウは、AIが毎回その場で踏み抜いて学び直すことになる。AIが自力で気づいて対処できることもあるだろうけど、毎回そうできる保証はない。
-      </p>
-      <p>
-        IaCツールがバッドノウハウを吸収しておけば、人間もAIも、それを知らずに済む。一度直せば全員が同じ挙動を得られるし、受け入れテストで検証もできる。
-      </p>
-      <p>
-        本来こういうことは、バッドノウハウの定義どおり、クラウドの側の設計で不要にできるはずのもの。ymotongpooさんの4条件でいうと、2つ目の「部分的な失敗に耐える収束」に近く、記事でもプラットフォームが担えるものとされている。ただ、今のクラウドについては
-      </p>
-      <blockquote>
-        <p>
-          現在のクラウドは、最初の2つの条件からも離れています。
-        </p>
-      </blockquote>
-      <p>
-        とも書かれていて、今のところその役割はIaCツールが担っている。
-      </p>
-      <hr />
-      <h2>
-        記述が残っても、人間の検証が追いつかない
-      </h2>
-      <p>
-        ymotongpooさんは、AIが記述を書く場合について、こう書いている。
-      </p>
-      <blockquote>
-        <p>
-          生成が速くなるほど、人がレビューする差分も増え、記述を残しておく必要も大きくなります。
-        </p>
-      </blockquote>
-      <p>
-        ここは本当にそうで、自分もCarinaの開発や、Carinaで管理しているインフラの変更を全部AIにやらせているけど、AIが書く量に対して、人間が全部読んでレビューするのはもう無理になっている。
-      </p>
-      <p>
-        なので、記述が残るだけでは足りなくて、その記述を、人間が全部読まなくても検証できる必要がある。機械が確かめられる部分は機械に任せて、人間はplanを見て「これは意図した変更か」だけを判断すれば良い、という状態にしたい。その「機械が確かめられる部分」をできるだけ広げるのが、Carinaの型の役割だと考えている。
-      </p>
-      <hr />
-      <h2>
-        汎用言語の型と、ドメインの型
-      </h2>
-      <p>
-        ymotongpooさんの記事では、AWS CDKやPulumiのような汎用言語で書くIaCについて、こう書かれている。
-      </p>
-      <blockquote>
-        <p>
-          汎用の言語で書く利点の1つは型です。
-        </p>
-      </blockquote>
-      <blockquote>
-        <p>
-          TypeScriptで書けば、存在しない項目名や型の合わない値、必須の項目の書き忘れを、デプロイする前にコンパイラーが検出します。
-        </p>
-      </blockquote>
-      <p>
-        これはそのとおりなんだけど、ここで挙げられているのは、項目名、値の型、必須の項目といった、構造についてのチェック。インフラの意味までは、型がいつも見てくれるわけではない。
-      </p>
-      <p>
-        CDKでも、L2やL3のコンストラクトの多くは、VPCを
-        <code>IVpc</code>
-        というオブジェクトとして受け取るので、同じアプリの中で作ったリソースを参照する限り、取り違えはコンパイル時に分かる。ただ、L1の
-        <a href="https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_ec2.CfnSubnetProps.html">
-          <code>CfnSubnetProps</code>
-        </a>
-        の
-        <code>vpcId</code>
-        は
-        <code>string | IVPCRef</code>
-        だし、既存のVPCを取り込む
-        <a href="https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_ec2.VpcAttributes.html">
-          <code>Vpc.fromVpcAttributes</code>
-        </a>
-        では、
-        <code>vpcId</code>
-        は
-        <code>string</code>
-        、サブネットIDは
-        <code>string[]</code>
-        。IDを文字列として扱う所では、VPC IDを入れるべき所にサブネットIDを入れても、コンパイルは通る。
-      </p>
-      <p>
-        AWSのAPIの上では、VPC IDもサブネットIDも、VPCのテナンシー（
-        <code>instance_tenancy</code>
-        ）も、ただの文字列。なので、IDを取り違えたり、取れない値を書いたりしても、実際に適用するまで分からない。
-      </p>
-      <p>
-        Carinaでは、IDやARNはリソースごとに別の型にし、テナンシーのような値は取れる値だけを持つ型にしている。試しに、2つ目のサブネットの
-        <code>vpc_id</code>
-        に、わざと1つ目のサブネットのIDを渡してみる。
-      </p>
-      <pre class="chroma"><code><span class="line"><span class="cl"><span class="n">let vpc</span> <span class="o">=</span> <span class="k">aws</span><span class="p">.</span><span class="k">ec2</span><span class="p">.</span><span class="k">Vpc</span> {
-</span></span><span class="line"><span class="cl"><span class="n">  cidr_block</span> <span class="o">=</span> <span class="err">&#39;</span><span class="m">10</span><span class="p">.</span><span class="m">0</span><span class="p">.</span><span class="m">0</span><span class="p">.</span><span class="m">0</span><span class="err">/</span><span class="m">16</span><span class="err">&#39;</span>
-</span></span><span class="line"><span class="cl">}
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">let public</span> <span class="o">=</span> <span class="k">aws</span><span class="p">.</span><span class="k">ec2</span><span class="p">.</span><span class="k">Subnet</span> {
-</span></span><span class="line"><span class="cl"><span class="n">  vpc_id</span>     <span class="o">=</span> <span class="k">vpc</span><span class="p">.</span><span class="k">vpc_id</span>
-</span></span><span class="line"><span class="cl"><span class="n">  cidr_block</span> <span class="o">=</span> <span class="err">&#39;</span><span class="m">10</span><span class="p">.</span><span class="m">0</span><span class="p">.</span><span class="m">1</span><span class="p">.</span><span class="m">0</span><span class="err">/</span><span class="m">24</span><span class="err">&#39;</span>
-</span></span><span class="line"><span class="cl">}
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="n">let private</span> <span class="o">=</span> <span class="k">aws</span><span class="p">.</span><span class="k">ec2</span><span class="p">.</span><span class="k">Subnet</span> {
-</span></span><span class="line"><span class="cl"><span class="n">  vpc_id</span>     <span class="o">=</span> <span class="k">public</span><span class="p">.</span><span class="k">subnet_id</span>
-</span></span><span class="line"><span class="cl"><span class="n">  cidr_block</span> <span class="o">=</span> <span class="err">&#39;</span><span class="m">10</span><span class="p">.</span><span class="m">0</span><span class="p">.</span><span class="m">2</span><span class="p">.</span><span class="m">0</span><span class="err">/</span><span class="m">24</span><span class="err">&#39;</span>
-</span></span><span class="line"><span class="cl">}
-</span></span></code></pre>
-      <p>
-        <code>carina validate</code>
-        を実行すると、こうなる。
-      </p>
-      <pre><code>$ carina validate .
-Validating...
-Error: aws.ec2.Subnet.private: cannot assign aws.ec2.Subnet.Id to 'vpc_id': expected aws.ec2.Vpc.Id, got aws.ec2.Subnet.Id (from public.subnet_id)</code></pre>
-      <p>
-        AWSのAPIを1回も呼ばずに、
-        <code>plan</code>
-        より前の段階で間違いが分かる。
-      </p>
-      <p>
-        同じ構成をTerraform（AWS provider 6.71.0）で書くと、
-        <code>terraform validate</code>
-        も
-        <code>terraform plan</code>
-        も通る。
-        <code>aws_subnet</code>
-        の
-        <code>vpc_id</code>
-        はただの文字列で、しかもplanの時点では1つ目のサブネットのIDがまだ決まっていないので、検証しようがない。間違いに気づくのは、applyしたときになる。
-      </p>
-      <p>
-        言語の型システムが強いか弱いかではなく、インフラのドメイン知識をどこまで型にしているか、の違い。そして、Carinaが汎用言語ではなくDSLなのは、汎用言語の自由度を持ち込まずに、ドメインの型だけを持ち込みたいから。何でも書ける言語は、AIにとっても何でも書けてしまう言語なので。
-      </p>
-      <hr />
-      <h2>
-        型はAIにとってもテストになる
-      </h2>
-      <p>
-        型についてはXでも議論になっていた。tadsanさんのツイート。
+        でギョウザカレーを食う）をしようと思っていたのだが、雪がかなり降っていたので断念した。
       </p>
       <blockquote class="twitter-tweet">
-        <a href="https://x.com/tadsan/status/2116870753950089400"></a>
+        <a href="https://x.com/gosukenator/status/2123298169568264437"></a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
       <p>
-        それを引用したnishioさんのツイート。
+        ただ、みよしののギョウザカレーは諦めきれなかったので、ほぼ地下と屋根があるルートでいける、狸小路店でギョウザカレーを食べた。
       </p>
       <blockquote class="twitter-tweet">
-        <a href="https://x.com/nishio/status/2117143616913285200"></a>
+        <a href="https://x.com/gosukenator/status/2123323747633660098"></a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
       <p>
-        Carinaの開発は、全部Claude CodeとCodexにやらせていて、ログは手元にある。なので、nishioさんの言う統計を実際にとってみた。
+        その後ホテルで一休みしてからSapporo.sre #1の会場へ。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123371994364482011"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        知り合いがあまりいないし、発表でもしないと誰ともしゃべらず帰ることになるかもな、と思い、自己紹介させてもらうつもりで5分LT枠で参加申し込みしていた。その後、ゆいでぃさんから10分への時間延長のお申し出があり、既に5分じゃおさまらないが10分なら話せる、というスライド分量になっていたので、ありがたかった。
       </p>
       <p>
-        ここで測るのは、Carinaの実装（Rust）の方で、.crnの型ではない。ただ、AIが書いたものを、実行する前に型で機械的に止める、という構図は同じ。
+        発表したスライドはこちら。
       </p>
-      <h3>
-        測り方
-      </h3>
-      <ul>
-        <li>
-          対象は、Carina関連のリポジトリでのClaude Codeのログ（サブエージェントも含む）と、Carina関連のリポジトリで動かしたCodexのセッション
-        </li>
-        <li>
-          AIが
-          <code>.rs</code>
-          ファイルを編集した後、最初に実行した
-          <code>cargo check</code>
-          、
-          <code>build</code>
-          、
-          <code>test</code>
-          、
-          <code>clippy</code>
-          、
-          <code>nextest</code>
-          を1回の「試行」とする
-        </li>
-        <li>
-          同じセッションで直前のコンパイルが失敗していた試行は、エラーを直した後の「再試行」として分け、それ以外を新しく書いたコードの1回目とする
-        </li>
-        <li>
-          出力に
-          <code>error[E....]</code>
-          （rustcのエラーコード）が含まれていれば失敗とする。テストが落ちただけの場合や、clippyの警告、構文エラー、ビルドスクリプトの失敗は数えていない
-        </li>
-      </ul>
-      <h3>
-        結果
-      </h3>
+      <iframe src="https://decks.gosu.ke/sapporo-sre-1/embed/" title="Carina: A strongly typed infrastructure management tool" width="1280" height="720" style="width:100%;height:auto;aspect-ratio:1280 / 720;border:0;" loading="lazy" allowfullscreen></iframe>
       <p>
-        新しく書いたコードの1回目の結果。
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th>
-              試行
-            </th>
-            <th>
-              エラーコードあり
-            </th>
-            <th>
-              割合
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              Claude Code
-            </td>
-            <td>
-              6,019
-            </td>
-            <td>
-              461
-            </td>
-            <td>
-              7.7%
-            </td>
-          </tr>
-          <tr>
-            <td>
-              Codex
-            </td>
-            <td>
-              11,051
-            </td>
-            <td>
-              1,325
-            </td>
-            <td>
-              12.0%
-            </td>
-          </tr>
-          <tr>
-            <td>
-              合計
-            </td>
-            <td>
-              17,070
-            </td>
-            <td>
-              1,786
-            </td>
-            <td>
-              10.5%
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        AIが新しく書いたRustのコードは、だいたい10回に1回、最初のコンパイルで落ちて、直されている。また、一度エラーになった後の再試行では、27%くらいがまたエラーになっていた。nishioさんの言う「実行前におかしなコードを検出するテスト」に、少なくとも10回に1回は引っかかっていることになる。
+        あと、ゆいでぃさんが実は、自分が以前勤めていた会社で一緒に働いていた方と大学の同期だった、ということを知って驚いた。世間は狭い。
       </p>
       <p>
-        月ごとに見ると、Claude Codeでの試行は5月まででほぼ終わっていて、6月以降はCodexがほとんど。これは実装をCodexに任せるようにした時期と一致する。試行が1,000回を超える月で見ると、割合は7〜13%くらいで、月によって幅があった。一番高かったのは10月のCodex（13.2%）。
-      </p>
-      <p>
-        1回目で失敗したときに出ていたエラーの上位はこんな感じ。
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>
-              エラー
-            </th>
-            <th>
-              内容
-            </th>
-            <th>
-              Claude Code
-            </th>
-            <th>
-              Codex
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              E0308
-            </td>
-            <td>
-              型の不一致
-            </td>
-            <td>
-              93
-            </td>
-            <td>
-              328
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0599
-            </td>
-            <td>
-              存在しないメソッド
-            </td>
-            <td>
-              94
-            </td>
-            <td>
-              328
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0425
-            </td>
-            <td>
-              未解決の名前
-            </td>
-            <td>
-              56
-            </td>
-            <td>
-              243
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0277
-            </td>
-            <td>
-              traitを満たしていない
-            </td>
-            <td>
-              23
-            </td>
-            <td>
-              182
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0433
-            </td>
-            <td>
-              未解決のパス
-            </td>
-            <td>
-              54
-            </td>
-            <td>
-              159
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0061
-            </td>
-            <td>
-              引数の数の誤り
-            </td>
-            <td>
-              27
-            </td>
-            <td>
-              117
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0063
-            </td>
-            <td>
-              構造体のフィールドの書き忘れ
-            </td>
-            <td>
-              57
-            </td>
-            <td>
-              63
-            </td>
-          </tr>
-          <tr>
-            <td>
-              E0004
-            </td>
-            <td>
-              matchの網羅漏れ
-            </td>
-            <td>
-              16
-            </td>
-            <td>
-              55
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        E0004は、典型的には、enumにバリアントを足したのに、それを使っている
-        <code>match</code>
-        を直していない、というケース。
-      </p>
-      <h3>
-        注意点
-      </h3>
-      <ul>
-        <li>
-          判定は雑なヒューリスティック。複数の編集をまとめて1回の試行として数えているし、テストコードだけを編集した場合も含まれている。1回目と再試行の分け方も、同じセッションで直前のコンパイルが失敗したかどうかを見ているだけ
-        </li>
-        <li>
-          エラーコードには、E0425（未解決の名前）のように、厳密には型エラーと呼ばないものも含めている
-        </li>
-        <li>
-          出力を
-          <code>tail</code>
-          で切ったり、ファイルに書き出したり、バックグラウンドで実行したりした試行は、エラーコードが見えないので成功に数えている。なので、実際の割合はもう少し高い可能性がある
-        </li>
-        <li>
-          型のない言語と比べたわけではないので、「型がなかったら、この10%がどこで見つかっていたか」までは分からない
-        </li>
-      </ul>
-      <h3>
-        .crnの型の場合
-      </h3>
-      <p>
-        ちなみに、Carinaの方の型（.crnファイル）でも同じことを測ろうとしたけど、carina-rs/infraなどでの
-        <code>carina validate</code>
-        の実行約790回のうち、失敗は38回で、そのほとんどは型エラーではなく、providerが入っていなかった、一緒に実行した別のコマンドが失敗した、といった別の理由だった。Rustのときのように「編集した後の最初の1回」で数えたわけでもないので、割合は出していない。型エラーとして引っかかっていたのは、たとえば次のようなもの（5月時点のメッセージ）。
-      </p>
-      <pre><code>Error: ../../../modules/github-oidc: attribute 'oidc_provider_arn': type mismatch: expected iam_oidc_provider_arn, got arn (from oidc_provider.arn)</code></pre>
-      <p>
-        OIDCプロバイダーのARNを期待している所に、ただのARNを渡していて、型で弾かれている。
-      </p>
-      <p>
-        なお、tadsanさんのツイートにある、型を書くことはAIへの文脈になるのか、トークンの浪費なのか、という話は、コードに型を書く前提の話だと思う。Carinaでは、リソースの属性の型はプロバイダーのスキーマの側にあって、.crnには書かない（書くのはモジュールの引数の型くらい）。なので、.crnを書くAIにとって、型は自分で書くものではなく、間違えたときに
-        <code>carina validate</code>
-        が返してくれるもの、という位置づけになる。
+        その後懇親会が行われたけど、21時過ぎての飲み食いは50過ぎのおっさんには体へのダメージが大きいので、参加せずホテルに戻った。
       </p>
       <hr />
       <h2>
-        まとめ
+        Day 0（TechRAMEN 2026 前夜祭）
       </h2>
-      <ul>
-        <li>
-          ymotongpooさんの整理のとおり、AIが記述を書くようになっても、意図の記録としてのIaCは残る
-        </li>
-        <li>
-          それに加えて、IaCツールには、クラウドのバッドノウハウを吸収する役割もある
-        </li>
-        <li>
-          AIが書く量が増えるほど、人間のレビューは追いつかなくなるので、人間が全部読まなくても記述を検証できる必要がある
-        </li>
-        <li>
-          CDKのような、汎用言語で書くIaCツールでも、リソースの関係はある程度型で表せるけど、IDそのものは文字列のまま。インフラの意味まで型にするには、ドメインの型が要る
-        </li>
-        <li>
-          AIが新しく書いたRustのコードは、10%くらいが最初のコンパイルで落ちていて、型チェックが実行前に止めている
-        </li>
-      </ul>
       <p>
-        というわけで、AIの時代だからこそ、強い型付けのIaCツールが要る、と思ってCarinaをつくっている。
+        富良野に向かう日の朝食。宿泊した
+        <a href="https://www.anacpsapporo.com/">
+          ANAクラウンプラザホテル札幌
+        </a>
+        、2FでビュッフェかB1Fで和定食を選べるのだけど、ビュッフェは選ぶのが面倒だし、つい食べ過ぎてしまうので、和定食を選択。
       </p>
-      <ul>
-        <li>
-          <a href="https://github.com/carina-rs/carina">
-            carina-rs/carina
-          </a>
-        </li>
-      </ul>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123547021730865185"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        前日チェックインした際に、団体客がいるので朝食会場が混雑するかもしれない、と言われていて、混むならビュッフェの方かな、と思った、というのもあって和定食の方にしたのだけど、団体客で行列ができていた。幸い列はスキップしてすぐに入れたのだけど、相席になってしまい、ビュッフェの方にしておけばよかったかな、と思いつつ、案内された相席の4人用テーブルに着席した。
+      </p>
+      <p>
+        相席になったお三方、自分よりも年上の方で、1人は広島から、2人は兵庫からいらっしゃってる、とのことだった。話を伺ってみると、前日にエスコンフィールで行われた、所属団体の全国大会的なものに参加された、とのこと。具体的な団体名を聞いて良いのかどうかわからなったので聞かずにいたのだけど、「倫理を学んでいる」とおっしゃっていた、倫理関連の団体だと思われる。
+      </p>
+      <p>
+        最初、相席ちょっとイヤだな、と思ったけど、お三方とも気さくな方で話しやすくてよかった。
+      </p>
+      <p>
+        その後ホテルで時間を潰してから、気になっていたラーメンを食べに行った。IHG One Rewards会員なのでレイトチェックアウトができ、14時まで滞在できたので、ホテルに荷物を置いたままランチへ。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123601473993166922"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Ftabelog.com%2Fhokkaido%2FA0101%2FA010202%2F1055806%2F" frameborder="0" scrolling="no"></iframe>
+      <p>
+        ランチ後ホテルに戻り、チェックアウトしてから富良野へ。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123614905039556808"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123661804589179046"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        <a href="https://dormy-hotels.com/dormyinn/hotels/furano/">
+          ラビスタ富良野ヒルズ
+        </a>
+        にチェックインしてすぐにセコマに行き、飲み物と食べ物を買ってきた。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123673423721509119"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        その後前夜祭へ移動。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123696331445399938"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        TechRAMEN、前夜祭も本祭も、最初に自己紹介タイムがあって、近くの人6〜8人ぐらいで輪になって簡単に自己紹介しあう、というのがとても良い。これは他のカンファレンスでは自分は見たことない。
+      </p>
+      <p>
+        自己紹介タイムで一緒になった、
+        <a href="https://x.com/kotomin_m">
+          ことみん
+        </a>
+        さん
+        <a href="https://x.com/mktakuya">
+          mktakuya
+        </a>
+        さんご夫妻とも軽く会話した。ことみんさんとは、同じカンファレンスでお互いに存在は認識してたけど、お話したことなかったですね、とか、mktakuyaさんとは、SmartHRにお勤めなんですね、共通の知り合いがたくさんいますね、とか。
+      </p>
+      <p>
+        <a href="https://x.com/de_teiu_tkg">
+          DE-TEIU
+        </a>
+        さんのクソアプリの話が最高だった。特に叙々苑1000円ガチャ。
+      </p>
+      <iframe src="https://www.docswell.com/slide/ZMQNJ9/embed?key=2026-11-21-081855" allowfullscreen="true" class="docswell-iframe" width="620" height="349" style="border: 1px solid #ccc; display: block; margin: 0px auto; padding: 0px; aspect-ratio: 620/349;"></iframe>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123742347582488687"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        前夜祭後は、ホテルに戻り、温泉に入ってから就寝。
+      </p>
+      <hr />
+      <h2>
+        Day 1（TechRAMEN 2026 本祭）
+      </h2>
+      <p>
+        本祭当日のホテルでの朝飯。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123896077262971373"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        朝食後に、温泉に入ってマッサージチェアでマッサージしたら眠くなってしまった。が、寝ないで会場へ移動。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2123940293481529794"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        当日のタイムテーブルはこちら。
+      </p>
+      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Ftechramenconf.net%2F2026%2Ftimetable%2F%3Fday%3D2026-11-21" frameborder="0" scrolling="no"></iframe>
+      <p>
+        部屋の移動が面倒とか、選ぶのが面倒だな、と思ってハンズオンは参加せず、大ホールでトークを聞くだけの過ごし方をしたのだけど、ハンズオンも参加しておけば良かったな、と後から思った。ので、来年も開催されて参加できるようなら、ハンズオンも参加しようと思う。
+      </p>
+      <p>
+        トークの中で、いくつか印象に残ったものピックアップ。
+      </p>
+      <script defer class="speakerdeck-embed" data-id="d592e09dde6d41c48da877b0cbeeb830" data-ratio="1.7777777777777777" src="//speakerdeck.com/assets/embed.js"></script>
+      <p>
+        mktakuyaさんの発表は、SmartHRのアプリ一覧で起きていた「権限行脚」（表示可否を判定するために各アプリへ直列で問い合わせること）を減らした話。
+      </p>
+      <p>
+        ひとつの会社で様々なプロダクトがある、という状況はよくあるけど、会社によって事情は色々だな、と思った。たとえば、自分が以前勤めてた会社の場合は、各プロダクトは独立していて、連携することはあまりなかったり、また他の会社の場合は、認証基盤は共通だが、権限管理は各プロダクトで独自にやっていたり、など。
+      </p>
+      <p>
+        解決に至るまでの進め方がとても良いな、と思った。根本解決には複数チームとのやりとりが必要で、いきなりやるには重い。なので、まずは自チームでできる小さな改善（アプリ一覧APIの呼び出し削減）から手をつけ、その成果を社内で共有して機運を高めた。そこに「信頼性が最優先」というプロダクト原則が追い風になって、権限行脚の削減がチームのロードマップに入り、チーム外のステークホルダーを巻き込みやすい状況をつくってから根本解決に取り組んだ、という流れ。
+      </p>
+      <p>
+        技術的に正しい解決策がわかっていても、組織を横断する課題はそれだけでは進まないので、こういう状況のつくり方はとても良いな、と思った。
+      </p>
+      <script defer class="speakerdeck-embed" data-id="b1e66ff9c59e4076aebf5bc453cc4fba" data-ratio="1.7777777777777777" src="//speakerdeck.com/assets/embed.js"></script>
+      <p>
+        Nittaさんの発表は、27歳で無職、大学中退、上川地方のど田舎住まいで周りにプログラマーもいない、という状況から、29歳でフルリモートのSREとして就職するまでの話を入り口に、「なぜプログラマーは存在するのか？」という問いに答えていく、というもの。
+      </p>
+      <p>
+        就職できた理由を、個人的な運、社会的な営み（プログラミング教育やフルリモートで採用する企業など）、技術の3つに分けて、それぞれに依存関係があるという整理が面白かった。そこから、プログラマーの仕事は、社会の要求を計算機システムに翻訳することで、コンピューターシステムの歴史はその要求と応答の繰り返しだ、という話につながっていく。自分語りから始まって、ここまで抽象度の高い話に持っていく構成がうまいな、と思った。
+      </p>
+      <p>
+        Nittaさんは以前、
+        <a href="https://zenn.dev/ntk221/articles/ff6f235208cfcd">
+          DevOps を閉じる —— オブザーバビリティとは何か
+        </a>
+        という記事も書いていて、これもとても印象に残っている。大きな問いを立てて、歴史や構造から順に整理していくまとめ方が得意な方なのかな、と思った。
+      </p>
+      <iframe src="https://www.docswell.com/slide/KX2JLM/embed" allowfullscreen="true" class="docswell-iframe" width="620" height="349" style="border: 1px solid #ccc; display: block; margin: 0px auto; padding: 0px; aspect-ratio: 620/349;"></iframe>
+      <p>
+        haltさんの発表は、東京（中央区）と北海道（滝川市）の二拠点生活の話。
+      </p>
+      <p>
+        前半は、二拠点生活をひとつのシステムとして設計した話で、「どちらの家からでも、同じように仕事ができる」「どちらの家にいても、両方の家のPCや開発環境に届く」という要件に対して、TailscaleでそれぞれのLANをつなぎ、必要なときだけWake on LANで起動する、といったアーキテクチャが紹介されていた。
+      </p>
+      <p>
+        後半は、行き来することで見えたものの話。東京に戻ってはじめてアレルギーがあったことに気づいた、単管パイプでの雨除けや除雪機のメンテナンスなどエンジニアの外側の技術が増えた、といったエピソードから、知らないことだけでなく、知っていると思い込んでいることにも「はじめまして」する、という話につながっていく。二拠点生活をみんなにすすめる話かと思いきや、それを「ではない」と打ち消して、「結局は、あなたが体験して、あなた自身が価値を見出すことが尊い」と締めるのも良かった。
+      </p>
+      <p>
+        haltさん、おそらく2000年代後半ぐらいに、たしかPHPの勉強会でお会いしたことがあったのだけど、その後の経歴をウォッチできていなかったので、今こんなことをやっているのか、というのがわかって面白かった。懇親会でも、めっちゃお久しぶりですね、という感じでお話できてよかった。
+      </p>
+      <p>
+        トークの合間におやつタイムもあって、砂糖ジャリジャリのフレンチドックがあって懐かしくて最高だった。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124015678915232154"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        そして懇親会。TechRAMEN初参加だし、そもそも北海道で行われる技術イベントへの参加は、札幌Ruby会議2012以来なので、知り合いがほとんどいない状況だったのだけど、自分の出身が北海道なので、その切り口で会話ができるのでよかった。ただ、一番長くお話ししていた方のお名前を失念してしまった…もしこの記事を読んでいたら、X等でご連絡いただけると嬉しいです。
+      </p>
+      <p>
+        懇親会は2次会もあったが、2次会は参加せずにホテルへ。ドーミーイン系列名物の夜鳴きそばを食べてから就寝。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124128115261858168"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <hr />
+      <h2>
+        Day 2（TechRAMEN 2026 後日祭）
+      </h2>
+      <p>
+        この日の朝食、カスベの煮付けがあってテンションがめっちゃ上がった。カスベとはいわゆる「エイ」のことで、北海道では煮付けや唐揚げで食べることが多いようだが、実家では煮付けしか食べたことがない気がする。軟骨のコリコリ感がたまらない。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124269795277426697"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        朝食後、温泉に入ったり、部屋でのんびりしたりした後、
+        <a href="https://marche.furano.jp/">
+          フラノマルシェ
+        </a>
+        にお土産を探しに。
+      </p>
+      <p>
+        外出したついでに、どこかで昼飯を食べようと思い、Google Mapsで検索して適当にあたりをつけた
+        <a href="https://www.instagram.com/yuigadoxon/">
+          唯我独尊
+        </a>
+        というお店に。オープンする11時頃に到着したら既に行列ができていて、お店に入るまでに、雪が少し降る中、外で40分ぐらい待った。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124335881956045293"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124337432074330201"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        食後にフラノマルシェに戻ってお土産を買い、ホテルに戻った。この日は、本当は何もせずにホテルで温泉に入ってのんびりするつもりだったのだけど、温泉は10時〜15時までは開いていなくて暇になったし、せっかく富良野まで来たんだし、ということでTechRAMENの後日祭に参加することにした。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124362396944961814"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        後日祭はいわゆるもくもく会で、みんな好き勝手にもくもく作業したり、ハンズオンをやっていたり、と思い思いに過ごす感じ。自分はCarina開発でもやるか、という感じでもくもくしていた。その後、はるさんにお誘いいただき、
+        <a href="https://x.com/udon_asw">
+          つめたいうどん
+        </a>
+        さん、
+        <a href="https://x.com/kobutorigattu">
+          Hazime
+        </a>
+        さんの息子さんであるひなたさんと一緒に、
+        <a href="https://www.instagram.com/furano_delice/">
+          菓子工房フラノデリス
+        </a>
+        や
+        <a href="https://www.furanowine.jp/winery.html">
+          ふらのワイナリー
+        </a>
+        に、はるさんの運転で連れて行っていただいた。ありがとうございます。
+      </p>
+      <p>
+        つめたいうどんさんとはこの時はじめて会話したのだが、
+        <a href="https://kokuchou.net/">
+          株式会社コクチョウ
+        </a>
+        の代表で、
+        <a href="https://note.com/kokuchou_sec/n/neb9caeb646f9">
+          2025年のスポンサー活動振り返り｜株式会社コクチョウ
+        </a>
+        のような活動をされていて、テックイベントでスポンサーセッションでお話しされているのを聴講したことがある。そのハンドルネームのインパクトからよく覚えていたのだが、うどんさんも自分のことを認知していてくださっていた。そして、お互いの本名が似ている（ひらがなにするとレーベンシュタイン距離が2）、ということもわかった。
+      </p>
+      <p>
+        ふらの牛乳プリンおいしかった。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124408158269714505"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        車での外出から戻ってくると、既に帰宅された方や温泉に行かれた方がいて、閑散としていた。残っていたメンバー6人で食事へ。みよしのというお店に入ったのだが、ここは土日のみかつ不定期な営業とのことで、開いているのは運が良かったようだ。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124469040009589021"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        3人ずつテーブルに分かれて着席。自分は
+        <a href="https://x.com/tomio2480">
+          とみお
+        </a>
+        さん、ひなたさんと同じテーブルに。主にひなたさんの話を聞いていた。東京で働いているとのことだが、自分の長男や次男よりも若く、おじさん心配なので何かあったら連絡してくれ、飯ぐらいならおごるぞ、と思いつつも、それを口に出すのもおこがましいな、と思ったので、結局何も言わずに聞いていた。
+      </p>
+      <p>
+        その後解散してホテルに戻る。これはフラノマルシェで買ったメロンカステーラ。カステーラは子供の頃よく食べていたのだが、メロンカステーラは初めて見た。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124480590217101471"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        そして夜鳴きそば。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124497938470900213"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <hr />
+      <h2>
+        Day 3（帰宅）
+      </h2>
+      <p>
+        最終日の朝飯。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124648360078713029"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        TechRAMENだしラーメン食べとかないとな、ということで、空港で梅光軒のラーメンを食べた。山頭火もあったけど、梅干しが苦手なので梅光軒の方にしたのだが、梅光軒は梅干しがなくて山頭火はあるのでちょっと混乱する。
+      </p>
+      <p>
+        空港の待合ロビーでソフトクリーム食べた。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/gosukenator/status/2124712281540010362"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        おしまい。
+      </p>
     </article>
     <footer class="foot">
-      <a href="/blog/2026/11/02/1" rel="next">
+      <a href="/blog/2026/11/02/2" rel="next">
         ← older
       </a>
       <a href="/" class="home">
