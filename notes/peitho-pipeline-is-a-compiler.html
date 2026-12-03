@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peithoの処理の流れはコンパイラと同じ構造をしている - notes</title>
+<meta name="description" content="PeithoはMarkdownをいきなりHTMLにせず、スロットと断片からなる中間表現にして検査を通してから出力を作る。pptx出力は同じ中間表現に対する新しいバックエンドとして読める。">
+<meta property="og:title" content="Peithoの処理の流れはコンパイラと同じ構造をしている">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mizzy.org/notes/peitho-pipeline-is-a-compiler.html">
+<meta property="og:image" content="https://mizzy.org/notes/ogp/peitho-pipeline-is-a-compiler.png">
+<meta property="og:description" content="PeithoはMarkdownをいきなりHTMLにせず、スロットと断片からなる中間表現にして検査を通してから出力を作る。pptx出力は同じ中間表現に対する新しいバックエンドとして読める。">
+<meta property="og:site_name" content="notes — mizzy.org">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Peithoの処理の流れはコンパイラと同じ構造をしている">
+<meta name="twitter:image" content="https://mizzy.org/notes/ogp/peitho-pipeline-is-a-compiler.png">
+<link rel="stylesheet" href="/notes/notes.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+  .ir-example {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+    margin: var(--space-6) 0;
+    align-items: start;
+  }
+  .ir-example h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .ir-example pre { margin: 0; }
+  .ir-example ul { margin: 0; font-size: 15px; line-height: 1.8; }
+  @media (max-width: 640px) {
+    .ir-example { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="rule">
+    <a class="home" href="/notes/">notes</a>
+    <span class="spacer"></span>
+    <a href="https://mizzy.org/">mizzy.org</a>
+  </div>
+</header>
+
+<article class="note">
+  <h1>Peithoの処理の流れはコンパイラと同じ構造をしている</h1>
+  <p class="meta">
+    <span class="epistemic interpretation">解釈</span>
+    出典: Peithoのエージェントとの対話(2026-12-03) / <code>peitho/CLAUDE.md</code> / <code>peitho/docs/specs/2026-12-02-editable-pptx-export-design.md</code>
+    <span class="dates"><time datetime="2026-12-03">2026-12-03</time> 作成<span class="sep">/</span><time datetime="2026-12-03">2026-12-03</time> 更新</span>
+  </p>
+
+  <p>PeithoはMarkdownをいきなりHTMLにしない。まず<strong>構造化されたデータ</strong>にし、検査を通してから出力を作る。この段階分けは、コンパイラの段階分けと同じ形をしている。</p>
+
+  <figure>
+    <svg viewBox="0 0 720 244" role="img" aria-label="MarkdownはDeck&lt;Parsed&gt;、Deck&lt;Mapped&gt;、Deck&lt;Checked&gt;、Deck&lt;Rendered&gt;の順に型を変えながら進む。CheckedとRenderedが持つスロットと断片が中間表現で、HTMLとpptxはそこから作られる。PDFはHTMLを経由する。pptxは内容を中間表現から取り、Chromeには位置と大きさだけを測らせる。">
+      <style>
+        .pl text { font-family: var(--sans); font-size: 12px; fill: var(--text); }
+        .pl .box { fill: var(--surface); stroke: var(--rule); }
+        .pl .hi  { fill: var(--accent-bg); stroke: var(--accent); }
+        .pl .ky  { font-family: var(--mono); font-size: 12px; }
+        .pl .dim { fill: var(--muted); font-size: 11px; }
+        .pl .irt { fill: var(--link); font-size: 12px; font-weight: 600; }
+        .pl .arw { stroke: var(--faint); fill: none; }
+        .pl .ok  { stroke: var(--accent); fill: none; stroke-width: 1.5; }
+        .pl .msr { stroke: var(--faint); fill: none; stroke-dasharray: 4 3; }
+      </style>
+      <g class="pl">
+        <rect class="box" x="10" y="20" width="90" height="30" rx="2"/>
+        <text x="55" y="39" text-anchor="middle">Markdown</text>
+        <rect class="box" x="124" y="20" width="120" height="30" rx="2"/>
+        <text class="ky" x="184" y="39" text-anchor="middle">Deck&lt;Parsed&gt;</text>
+        <rect class="box" x="268" y="20" width="120" height="30" rx="2"/>
+        <text class="ky" x="328" y="39" text-anchor="middle">Deck&lt;Mapped&gt;</text>
+        <rect class="hi" x="412" y="20" width="120" height="30" rx="2"/>
+        <text class="ky" x="472" y="39" text-anchor="middle">Deck&lt;Checked&gt;</text>
+        <rect class="hi" x="556" y="20" width="154" height="30" rx="2"/>
+        <text class="ky" x="633" y="39" text-anchor="middle">Deck&lt;Rendered&gt;</text>
+
+        <path class="arw" d="M100 35 H 124 M244 35 H 268 M388 35 H 412 M532 35 H 556"/>
+
+        <text class="dim" x="55" y="68" text-anchor="middle">ソース</text>
+        <text class="dim" x="184" y="68" text-anchor="middle">構文解析</text>
+        <text class="dim" x="328" y="68" text-anchor="middle">スロットへ割り当て</text>
+        <text class="dim" x="472" y="68" text-anchor="middle">型検査</text>
+        <text class="dim" x="633" y="68" text-anchor="middle">描画(検査済みの値を包む)</text>
+
+        <path class="ok" d="M412 86 H 710"/>
+        <text class="irt" x="561" y="104" text-anchor="middle">中間表現 = レイアウト+スロットごとの断片の並び</text>
+
+        <path class="ok" d="M452 112 V 160"/>
+        <path class="ok" d="M670 112 V 160"/>
+        <text class="dim" x="678" y="140">内容</text>
+
+        <rect class="box" x="412" y="160" width="80" height="30" rx="2"/>
+        <text x="452" y="179" text-anchor="middle">HTML</text>
+        <path class="arw" d="M492 175 H 516"/>
+        <rect class="box" x="516" y="160" width="80" height="30" rx="2"/>
+        <text x="556" y="179" text-anchor="middle">PDF</text>
+        <rect class="hi" x="630" y="160" width="80" height="30" rx="2"/>
+        <text x="670" y="179" text-anchor="middle">pptx</text>
+
+        <path class="msr" d="M452 190 V 214 H 670 V 190"/>
+        <text class="dim" x="561" y="232" text-anchor="middle">Chromeが測るのは位置と大きさだけ</text>
+      </g>
+    </svg>
+    <figcaption>デッキは型を変えながら進む。出力はどれも同じ中間表現から作られる。</figcaption>
+  </figure>
+
+  <h2>中間表現とは何か</h2>
+
+  <div class="ir-example">
+    <div>
+      <h3>書いたMarkdown</h3>
+      <pre><code># タイトル
+
+- 項目A
+- 項目B</code></pre>
+    </div>
+    <div>
+      <h3>Peithoが持つデータ</h3>
+      <ul>
+        <li>このスライドはどのレイアウトを使うか</li>
+        <li>titleスロットに、見出しの断片が1つ(文字は「タイトル」)</li>
+        <li>bodyスロットに、リストの断片が1つ(項目が2つ)</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>右側が中間表現(IR、intermediate representation)である。コード上は<code>RenderedSlide</code>が持つ「レイアウト+スロットごとの断片の並び」にあたる。<strong>HTMLはこのデータから作られる出力の1つにすぎない。</strong></p>
+
+  <h2>コンパイラの段との対応</h2>
+
+  <div class="scroll narrow">
+    <table>
+      <thead><tr><th>コンパイラ</th><th>Peitho</th></tr></thead>
+      <tbody>
+        <tr><td>ソースコード</td><td>Markdown</td></tr>
+        <tr><td>構文解析</td><td><code>Parsed</code> — スライドと断片に分解する</td></tr>
+        <tr><td>型検査</td><td><code>Mapped</code>→<code>Checked</code> — 断片をスロットに割り当て、スロットが受け付ける種類と個数をレイアウトの宣言と照合する</td></tr>
+        <tr><td>中間表現</td><td><code>Checked</code> / <code>Rendered</code>が持つスロットと断片</td></tr>
+        <tr><td>バックエンド</td><td>HTML、PDF、pptx</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>型検査の「型」を宣言しているのは<a href="/notes/the-template-is-the-schema.html">レイアウトのHTMLテンプレート</a>である。スロットの過不足、種類の不一致、どのスロットにも入らなかった内容は、行番号つきの<a href="/notes/silent-drop-is-the-worst-failure-mode.html">ビルドエラーになる</a>。同じ読み方をCarinaにしたのが<a href="/notes/plan-is-compilation.html">planはコンパイルである</a>。</p>
+
+  <h2>検査を通っていないものは後段に渡せない</h2>
+
+  <p>段階は値の型で区別されている。デッキは<code>Deck&lt;Parsed&gt;</code>→<code>Deck&lt;Mapped&gt;</code>→<code>Deck&lt;Checked&gt;</code>→<code>Deck&lt;Rendered&gt;</code>と型を変えながら進み、各段階の値を作るコンストラクタはクレートの外に公開されていない。レンダラの引数は<code>Deck&lt;Checked&lt;…&gt;&gt;</code>なので、<strong>型検査に通っていないデッキをレンダラに渡すコードは、Peitho自身のコンパイルが通らない</strong>。これは<code>compile_fail</code>のdoctestで固定されている。</p>
+
+  <p>コンパイラが「型検査前のASTをコード生成に渡さない」ことを段の順序で守るのと同じ発想を、実装言語(Rust)の型で強制している(<a href="/notes/make-the-broken-state-unrepresentable.html">typestateで壊れた状態を書けなくする</a>)。</p>
+
+  <h2>pptx出力は、同じIRに対する新しいバックエンドである</h2>
+
+  <p>編集可能なpptx出力は、HTMLやPDFと並ぶ<strong>もう1つのバックエンド</strong>として読める。</p>
+
+  <div class="contrast">
+    <div>
+      <h3>以前のpptx出力</h3>
+      <p>DOMを歩いて内容を取り出していた。コンパイラの言葉で言えば、<strong>バックエンドが別のバックエンドの出力を逆コンパイルしていた</strong>ことになる。</p>
+    </div>
+    <div class="yes">
+      <h3>新しい設計</h3>
+      <p>IRから直接作る。Chromeには位置の計測だけを任せ、HTMLから内容を逆算しない。</p>
+    </div>
+  </div>
+
+  <ul>
+    <li><strong>内容の正はIR、位置の正はChrome</strong>。何がスライドに載っているか(断片の種類、文字、順序)はIRから取る。どこにどの大きさで描かれるかだけをChromeに測らせる。</li>
+    <li><strong>取りこぼしはエラーにする</strong>。IRに断片が7個あるなら、Chromeの計測結果にも7個なければならない。欠けても余ってもエクスポートは失敗する。計測用のHTMLに付ける<code>body:0</code>のような番号(<code>data-peitho-frag="&lt;slot&gt;:&lt;n&gt;"</code>)は、IRの断片とHTML上の要素を1対1で結ぶための目印である。</li>
+  </ul>
+
+  <p>IRを後段まで持ち回っているから、この照合ができる。HTMLしか残っていなければ、「あるはずの断片」を数える基準がない。</p>
+
+  <div class="accuracy">
+    <h2>根拠の確度</h2>
+    <p>コンパイラ各段への対応づけは解釈であり、Peithoの設計文書がコンパイラを名乗っているわけではない。対話の中で出た見立てである。</p>
+    <p>個々の事実はソースで確認済み(2026-12-03、peitho <code>b0582a5</code>): 段階の型(<code>Parsed</code> / <code>Mapped</code> / <code>Checked</code> / <code>Rendered</code>)と<code>compile_fail</code>のdoctest、<code>RenderedSlide</code>が検査済みスライドを包んでいること、pptxの設計文書が「内容はIRから、ブラウザは位置と計算済みスタイルだけ」「計測の過不足はエラー」と定めていること。</p>
+    <p>対応が粗い箇所が2つある。</p>
+    <ul>
+      <li><strong>PDFはHTMLと独立したバックエンドではない</strong>。PDF用の文書は<code>Deck&lt;Rendered&gt;</code>から作られる。IRから直接ではなく、レンダリング結果を経由する。</li>
+      <li><strong>pptx出力は実装途中</strong>である(2026-12-03時点)。上の性質は設計文書と、計測用文書のレンダリングまでの実装で確認したもので、完成したエクスポータで確かめたものではない。</li>
+    </ul>
+    <p>以前のpptx出力が壊れたファイルを出した原因(<a href="https://github.com/mizzy/peitho/issues/151">peitho#151</a>)は、設計文書によればノートマスターとスライドマスターがテーマを共有していたことであり、DOMから内容を取っていたこと自体ではない。IRから作る方式は、設計文書では断片が黙って消えることを表現不能にする継ぎ目として説明されている。</p>
+  </div>
+
+  <nav class="links">
+    <h2>関連</h2>
+    <ul>
+      <li><a href="/notes/plan-is-compilation.html">planはコンパイルである</a></li>
+      <li><a href="/notes/make-the-broken-state-unrepresentable.html">typestateで壊れた状態を書けなくする</a></li>
+      <li><a href="/notes/silent-drop-is-the-worst-failure-mode.html">黙って捨てるのは、落とすことより悪い</a></li>
+      <li><a href="/notes/the-template-is-the-schema.html">契約を別ファイルに切り出すと必ずずれる</a></li>
+    </ul>
+  </nav>
+
+  <div class="backlinks">
+    <h2>ここへリンクしているノート</h2>
+    <ul>
+      <li><a href="/notes/plan-is-compilation.html">planはコンパイルである</a></li>
+      <li><a href="/notes/make-the-broken-state-unrepresentable.html">typestateで壊れた状態を書けなくする</a></li>
+      <li><a href="/notes/silent-drop-is-the-worst-failure-mode.html">黙って捨てるのは、落とすことより悪い</a></li>
+      <li><a href="/notes/the-template-is-the-schema.html">契約を別ファイルに切り出すと必ずずれる</a></li>
+    </ul>
+  </div>
+
+  <p class="tags">
+    <a href="/notes/#tag-peitho">#peitho</a>
+    <a href="/notes/#tag-コンパイラ">#コンパイラ</a>
+    <a href="/notes/#tag-typestate">#typestate</a>
+  </p>
+</article>
+</body>
+</html>
