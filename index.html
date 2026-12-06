@@ -11,16 +11,16 @@
     <meta name="Hatena::Bookmark" content="nocomment"/>
     <link rel="author" href="https://www.hatena.ne.jp/MIZZY/"/>
     <!-- OGP -->
-    <meta property="og:title" content="湘.なんか #7に参加して発表してきた"/>
+    <meta property="og:title" content="PeithoのYAPCでのフィードバック対応"/>
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content="https://mizzy.org/blog/2026/12/05/1/"/>
-    <meta property="og:image" content="https://mizzy.org/blog/2026/12/05/1/ogp.png"/>
-    <meta property="og:description" content="先日YAPC::Tokyo 2026で発表してきて、とても楽しかったのだけど、YAPCは規模が大きいし、自分にとって特別なイベントなので、あの場での発表は準備も含めて結構しんどい。年に1回もやれば十分、という感じ。なので、今後は小規模なイベ…"/>
+    <meta property="og:url" content="https://mizzy.org/blog/2026/12/06/1/"/>
+    <meta property="og:image" content="https://mizzy.org/blog/2026/12/06/1/ogp.png"/>
+    <meta property="og:description" content="自作プレゼンツール Peitho 、自分がスライドを作成したりプレゼンしたりするために必要な機能はだいたい入ったので、もうあまり手を入れる必要はないかな、と思っていたのだけど、kobakenさん、lestrratさん、fujiwaraさん、…"/>
     <meta property="og:site_name" content="Gosuke Miyashita"/>
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="湘.なんか #7に参加して発表してきた"/>
-    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/05/1/ogp.png"/>
+    <meta name="twitter:title" content="PeithoのYAPCでのフィードバック対応"/>
+    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/06/1/ogp.png"/>
     <link rel="alternate" type="application/rss+xml" href="/atom.xml"/>
     <link rel="stylesheet" href="/css/base.css" type="text/css" media="screen, projection"/>
     <link rel="stylesheet" href="/css/chroma.css" type="text/css"/>
@@ -49,84 +49,303 @@
     </header>
     <article>
       <h1>
-        <a href="/blog/2026/12/05/1">
-          湘.なんか #7に参加して発表してきた
+        <a href="/blog/2026/12/06/1">
+          PeithoのYAPCでのフィードバック対応
         </a>
       </h1>
       <div class="byline">
-        5 December 2026
+        6 December 2026
       </div>
-      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Fshonanka.connpass.com%2Fevent%2F408918%2F" frameborder="0" scrolling="no"></iframe>
       <p>
-        先日YAPC::Tokyo 2026で発表してきて、とても楽しかったのだけど、YAPCは規模が大きいし、自分にとって特別なイベントなので、あの場での発表は準備も含めて結構しんどい。年に1回もやれば十分、という感じ。なので、今後は小規模なイベントで気軽に参加したり発表したりする、ということをやっていこうかな、と思ったのと、湘.なんかの運営メンバーや参加者はYAPCに関わっていた方が多いので、YAPCロスも埋められるかな、と思ったのが参加の動機。
-      </p>
-      <p>
-        あと、最近車を買い替えたのだけど、以前の車はディーラーに定期点検等で行く度に「もっと乗ってください」と言われていたので、今度はもっと乗る機会増やすか、というのもあって参加することにした。
-      </p>
-      <p>
-        藤沢に車で行くのははじめてなので、時間が読めないな、と思って早く出たら、早く着きすぎた。
-      </p>
-      <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2129083495922401751"></a>
-      </blockquote>
-      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
-      <p>
-        会場となるフジサワ名店ビル、デイリーポータルZで見覚えがあるな、と思って記事を読み返して、気になっていた「コーヒーショップ海」に行ってみた。
-      </p>
-      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Fdailyportalz.jp%2Fkiji%2Ffujisawa_meiten_building_forever" frameborder="0" scrolling="no"></iframe>
-      <p>
-        最初は温かいコーヒーを飲むつもりだったが、店内が少し暑かったので、コーヒーシェイクを注文した。
-      </p>
-      <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2129084494133297657"></a>
-      </blockquote>
-      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
-      <p>
-        コーヒーショップ海、割と混んでいたのであまりゆっくりせずに、コーヒーシェイクを飲んですぐにお店を出て、しばらく周辺をぶらついてから会場に向かった。
-      </p>
-      <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2129100348853985489"></a>
-      </blockquote>
-      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
-      <p>
-        最初、参加だけで発表するつもりはなかったのだけど、当日の朝にconnpassのページを見たら、まだ発表枠が空いていたので、せっかくだし、はじめての参加なので自己紹介も兼ねて発表するか、という感じでしてきた。発表はSapporo.sre #1のリプレイ。
-      </p>
-      <iframe src="https://decks.gosu.ke/sapporo-sre-1/embed/" title="Carina: A strongly typed infrastructure management tool" width="1280" height="720" style="width:100%;height:auto;aspect-ratio:1280 / 720;border:0;" loading="lazy" allowfullscreen></iframe>
-      <p>
-        「湘.なんか」というイベント名の通り、なんでもありなイベントで楽しかった。ただ、運営の意図としては、もっとハードルを低くしたい、技術関係なくてもOK、とのことだったので、次はもっと緩い、技術関係ない発表でもさせてもらおうかな、と思っている。
-      </p>
-      <p>
-        そうそう、papixさん、まこぴーさんの発表で、自作の
-        <a href="https://peitho.gosu.ke/">
+        自作プレゼンツール
+        <a href="https://github.com/mizzy/peitho">
           Peitho
         </a>
-        が使われていた。
+        、自分がスライドを作成したりプレゼンしたりするために必要な機能はだいたい入ったので、もうあまり手を入れる必要はないかな、と思っていたのだけど、kobakenさん、lestrratさん、fujiwaraさん、まこぴーさん、papixさん、masawadaさん、といった方々が使ってくださっていて、不具合や要望をイシューで報告してくれたり、直接口頭で伝えてもらったりしたので、いくつか修正を行った。
+      </p>
+      <hr />
+      <h2>
+        複数の見出しを見出しごとに編集する（v1.49.0）
+      </h2>
+      <p>
+        11月27日に
+        <a href="https://github.com/kfly8">
+          kobakenさん
+        </a>
+        から
+        <a href="https://github.com/mizzy/peitho/issues/751">
+          issue #751
+        </a>
+        をもらっていたのだけど、気づいてなくてYAPCでお会いした時に教えていただいた。
+      </p>
+      <p>
+        <code>peitho preview</code>
+        にはスライド本文をクリックして直接編集する機能がある（
+        <a href="/blog/2026/09/21/1/">
+          前回の記事
+        </a>
+        で書いたやつ）。ただし、
+        <code>accepts=&quot;inline&quot; arity=&quot;1..*&quot;</code>
+        のスロットに見出しが複数入っている場合、見出しをひとつずつクリックして編集することができなかった。
+      </p>
+      <p>
+        以前は見出しごとに編集用の
+        <code>&lt;span&gt;</code>
+        で包んでいたのだけど、そうするとpreviewとビルド結果でHTMLの構造が変わってしまい、
+        <code>.slot-title &gt; em</code>
+        のようなセレクタがpreviewでだけ効かなくなる。なので
+        <a href="https://github.com/mizzy/peitho/pull/679">
+          PR #679
+        </a>
+        でこのラッパーを外していて、その結果、見出しごとの編集ができなくなっていた。
+      </p>
+      <p>
+        kobakenさんの提案は、HTMLコメントで各見出しの始まりを示せば良いのでは、というもの。コメントは要素を増やさないので、子セレクタはそのまま効く。この提案どおりに実装した（
+        <a href="https://github.com/mizzy/peitho/pull/754">
+          PR #754
+        </a>
+        ）。previewのときだけ、各見出しの前にこういうコメントが入る。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl"><span class="c">&lt;!--peitho-edit {&#34;start&#34;:N,&#34;end&#34;:M,&#34;md&#34;:&#34;...&#34;}--&gt;</span>
+</span></span></code></pre>
+      <p>
+        <code>peitho build</code>
+        の出力にはこのコメントは入らない。
+      </p>
+      <hr />
+      <h2>
+        スマホリモコンのバーをなぞってスライドを移動する（v1.49.0）
+      </h2>
+      <p>
+        YAPCの1日目、lestrratさんにお会いした時に、口頭で直接要望をいただいて実装した。
+      </p>
+      <p>
+        <a href="/blog/2026/07/18/1/">
+          スマホリモコン
+        </a>
+        には、かめとうさぎのバーが出ている。うさぎの位置が、今のスライドが全体のどのあたりかを示している。このバーの上で指を動かすと、指の位置に対応するスライドに移動できるようにした（
+        <a href="https://github.com/mizzy/peitho/pull/752">
+          PR #752
+        </a>
+        ）。動画のシークバーと同じ操作。
+      </p>
+      <p>
+        2日目のクロージングでlestrratさんがPeithoを使って発表するので、要望をいただいたその日のうちに実装して、翌朝リリースした。
+      </p>
+      <hr />
+      <h2>
+        present中はMacをスリープさせない（v1.50.0）
+      </h2>
+      <p>
+        対応した理由はこれ。lestrratさんはスマホリモコンを使って発表するスタイルなのだが、自分は直接PCを操作する形でしか発表したことがなかったので、この問題に気づいてなかった。
       </p>
       <blockquote class="twitter-tweet">
-        <a href="https://x.com/masawada/status/2129196769934520338"></a>
+        <a href="https://x.com/gosukenator/status/2126967345185005657"></a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
       <p>
-        masawadaさんにも褒めていただいてうれしい。
+        <code>peitho present</code>
+        で
+        <code>caffeinate</code>
+        を起動するようにした（
+        <a href="https://github.com/mizzy/peitho/issues/757">
+          issue #757
+        </a>
+        、
+        <a href="https://github.com/mizzy/peitho/pull/759">
+          PR #759
+        </a>
+        ）。
       </p>
-      <blockquote class="twitter-tweet">
-        <a href="https://x.com/masawada/status/2129199699353886795"></a>
-      </blockquote>
-      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <pre class="chroma"><code><span class="line"><span class="cl">/usr/bin/caffeinate -d -i -w &lt;peithoのpid&gt;
+</span></span></code></pre>
       <p>
-        Peitho、どうせ自分しか使わんだろう、という感じでつくったのだけど、割と使ってくださる方が増えていて、もっとわかりやすい名前にしとけばよかったかな、と思ったりもしている。
+        <code>-d</code>
+        がディスプレイのスリープ、
+        <code>-i</code>
+        がアイドル時のシステムスリープを止める。
+        <code>-w</code>
+        でPeithoのプロセスに紐づけているので、Peithoが終われば、クラッシュでも
+        <code>kill -9</code>
+        でも一緒に終わる。なのでPeitho側に後始末のコードがない。
       </p>
-      <iframe class="hatenablogcard" style="width:100%;height:155px;max-width:680px;" src="https://hatenablog-parts.com/embed?url=https%3A%2F%2Fja.wikipedia.org%2Fwiki%2F%25E3%2583%259A%25E3%2582%25A4%25E3%2583%2588%25E3%2583%25BC" frameborder="0" scrolling="no"></iframe>
       <p>
-        その後の懇親会も楽しかった。また参加します。1/8(金)の新年会はBuriKaigi参加のため行けないため、1/30(土)に開催予定の#8に参加予定。
+        <code>caffeinate</code>
+        の起動に失敗した場合は警告を出すだけで、発表はそのまま始まる。無効にするフラグはつけていない。
       </p>
-      <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2129193697632034974"></a>
-      </blockquote>
-      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <p>
+        スマホリモコン側のスリープは防げていない。ブラウザから画面のスリープを止めるには
+        <a href="https://developer.mozilla.org/ja/docs/Web/API/Screen_Wake_Lock_API">
+          Screen Wake Lock API
+        </a>
+        を使うのだけど、このAPIはHTTPSか
+        <code>localhost</code>
+        で開いたページでしか使えない。スマホリモコンは
+        <code>http://&lt;PCのIPアドレス&gt;:6173</code>
+        というHTTPのURLをスマホで開くものなので、使えない。
+      </p>
+      <hr />
+      <h2>
+        peitho export html（v1.51.0）
+      </h2>
+      <p>
+        <a href="https://github.com/lestrrat">
+          lestrratさん
+        </a>
+        から、
+        <code>peitho export html</code>
+        を追加するPRをもらった（
+        <a href="https://github.com/mizzy/peitho/pull/761">
+          PR #761
+        </a>
+        ）。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> html
+</span></span></code></pre>
+      <p>
+        全スライドを1ページに縦に並べたHTMLを書き出す。スライドは最終状態で、スピーカーノートは入らない。
+        <code>--title</code>
+        でタイトルを、
+        <code>--og-slide</code>
+        と
+        <code>--base-url</code>
+        でOG画像にするスライドを指定できる（OG画像をつくるときはChromeが必要）。
+      </p>
+      <p>
+        <code>peitho build</code>
+        でつくる配布用のビューアとの違いはこう。
+      </p>
+      <ul>
+        <li>
+          ビューアは1枚ずつ表示する。
+          <code>export html</code>
+          は全スライドを1ページに並べる
+        </li>
+        <li>
+          ビューアは
+          <code>manifest.json</code>
+          やスライドを
+          <code>fetch</code>
+          するのでHTTPサーバが要る。
+          <code>export html</code>
+          は全スライドが
+          <code>index.html</code>
+          に入っているので
+          <code>file://</code>
+          で開ける
+        </li>
+      </ul>
+      <p>
+        <code>export pdf</code>
+        だと、アニメーションGIFは1コマの静止画になってしまう。
+        <code>export html</code>
+        ならGIFは動いたままなので、アニメーションを残したまま、通して読める形で配布できる。
+      </p>
+      <p>
+        lestrratさんのPRをマージした後、Peithoのそれまでの挙動と一貫性を持たせる形で修正を入れた（
+        <a href="https://github.com/mizzy/peitho/pull/763">
+          PR #763
+        </a>
+        ）。
+      </p>
+      <ul>
+        <li>
+          スライドの載せ方をビューアと同じ仕組みにして、レイアウトの
+          <code>&lt;script&gt;</code>
+          がビューアと同じように動くようにした
+        </li>
+        <li>
+          キー操作を他の画面と共通のものに揃えた。PageUp/PageDownが効くので、クリッカーで操作できる
+        </li>
+        <li>
+          出力先のディレクトリがビルドの入力を含んでいる場合は、書き込む前にエラーにした
+        </li>
+      </ul>
+      <p>
+        最後のものは
+        <code>export html</code>
+        だけの話ではない。それまでは
+        <code>peitho build --out .</code>
+        とすると、デッキと同じディレクトリにある
+        <code>fonts/</code>
+        や
+        <code>assets/</code>
+        を消してしまう可能性があった。出力を書くコマンドすべてで、同じ検査が入っている。
+      </p>
+      <hr />
+      <h2>
+        スマホリモコンの初動を速くする（v1.51.1）
+      </h2>
+      <p>
+        YAPCの2日目、クロージングキーノート直前、最前列に座っていたら、壇上のlestrratさんから「スマホリモコン、立ち上がり時の操作が重いんだよね」と苦情をいただいたので、修正を入れた。
+      </p>
+      <p>
+        26枚のスライドのデッキで、スマホ相当の画面を開いてからNextボタンが押せるようになるまでの時間を測ると、こうだった。
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>
+              ネットワーク
+            </th>
+            <th>
+              Nextが押せるまで
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              制限なし
+            </td>
+            <td>
+              94ms
+            </td>
+          </tr>
+          <tr>
+            <td>
+              20ms RTT / 20Mbps
+            </td>
+            <td>
+              958ms
+            </td>
+          </tr>
+          <tr>
+            <td>
+              50ms RTT / 5Mbps
+            </td>
+            <td>
+              2322ms
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        原因は3つあった。
+      </p>
+      <ul>
+        <li>
+          スマホリモコンのボタンが、スライドプレビューの読み込みが全部終わるのを待っていた
+        </li>
+        <li>
+          スライドのHTMLを1枚ずつ順番に取得していた
+        </li>
+        <li>
+          サーバがリクエストを1つずつ処理していたので、1つの遅いダウンロードが他のリクエストを全部止めていた
+        </li>
+      </ul>
+      <p>
+        <a href="https://github.com/mizzy/peitho/pull/765">
+          PR #765
+        </a>
+        で、ボタンはマニフェストとノートを読み込んだ時点で使えるようにして、プレビューは裏で読み込むようにした。スライドのHTMLは並行で取得する。サーバは、ボディのないGETをリクエストごとのスレッドで処理する。
+      </p>
+      <p>
+        50MBのファイルを50KB/sでダウンロードしている最中にスマホリモコンを開く、という条件で比べると、1.51.0では25秒たってもNextボタンが押せなかったのが、修正後は117msで押せるようになった。
+      </p>
     </article>
     <footer class="foot">
-      <a href="/blog/2026/12/01/2" rel="next">
+      <a href="/blog/2026/12/05/1" rel="next">
         ← older
       </a>
       <a href="/" class="home">
