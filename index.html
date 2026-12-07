@@ -11,16 +11,16 @@
     <meta name="Hatena::Bookmark" content="nocomment"/>
     <link rel="author" href="https://www.hatena.ne.jp/MIZZY/"/>
     <!-- OGP -->
-    <meta property="og:title" content="PeithoのYAPCでのフィードバック対応"/>
+    <meta property="og:title" content="Peithoにexport pptxを入れた"/>
     <meta property="og:type" content="article"/>
-    <meta property="og:url" content="https://mizzy.org/blog/2026/12/06/1/"/>
-    <meta property="og:image" content="https://mizzy.org/blog/2026/12/06/1/ogp.png"/>
-    <meta property="og:description" content="自作プレゼンツール Peitho 、自分がスライドを作成したりプレゼンしたりするために必要な機能はだいたい入ったので、もうあまり手を入れる必要はないかな、と思っていたのだけど、kobakenさん、lestrratさん、fujiwaraさん、…"/>
+    <meta property="og:url" content="https://mizzy.org/blog/2026/12/07/1/"/>
+    <meta property="og:image" content="https://mizzy.org/blog/2026/12/07/1/ogp.png"/>
+    <meta property="og:description" content="自作プレゼンツール Peitho に、編集できるPowerPointファイルを書き出す peitho export pptx を入れた。 v1.52.0 でリリースしている。 実装のきっかけは tokuhiromさん のこのポスト。 exp…"/>
     <meta property="og:site_name" content="Gosuke Miyashita"/>
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image"/>
-    <meta name="twitter:title" content="PeithoのYAPCでのフィードバック対応"/>
-    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/06/1/ogp.png"/>
+    <meta name="twitter:title" content="Peithoにexport pptxを入れた"/>
+    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/07/1/ogp.png"/>
     <link rel="alternate" type="application/rss+xml" href="/atom.xml"/>
     <link rel="stylesheet" href="/css/base.css" type="text/css" media="screen, projection"/>
     <link rel="stylesheet" href="/css/chroma.css" type="text/css"/>
@@ -49,303 +49,266 @@
     </header>
     <article>
       <h1>
-        <a href="/blog/2026/12/06/1">
-          PeithoのYAPCでのフィードバック対応
+        <a href="/blog/2026/12/07/1">
+          Peithoにexport pptxを入れた
         </a>
       </h1>
       <div class="byline">
-        6 December 2026
+        7 December 2026
       </div>
       <p>
         自作プレゼンツール
         <a href="https://github.com/mizzy/peitho">
           Peitho
         </a>
-        、自分がスライドを作成したりプレゼンしたりするために必要な機能はだいたい入ったので、もうあまり手を入れる必要はないかな、と思っていたのだけど、kobakenさん、lestrratさん、fujiwaraさん、まこぴーさん、papixさん、masawadaさん、といった方々が使ってくださっていて、不具合や要望をイシューで報告してくれたり、直接口頭で伝えてもらったりしたので、いくつか修正を行った。
-      </p>
-      <hr />
-      <h2>
-        複数の見出しを見出しごとに編集する（v1.49.0）
-      </h2>
-      <p>
-        11月27日に
-        <a href="https://github.com/kfly8">
-          kobakenさん
+        に、編集できるPowerPointファイルを書き出す
+        <code>peitho export pptx</code>
+        を入れた。
+        <a href="https://github.com/mizzy/peitho/releases/tag/v1.52.0">
+          v1.52.0
         </a>
-        から
-        <a href="https://github.com/mizzy/peitho/issues/751">
-          issue #751
+        でリリースしている。
+      </p>
+      <p>
+        実装のきっかけは
+        <a href="https://x.com/tokuhirom">
+          tokuhiromさん
         </a>
-        をもらっていたのだけど、気づいてなくてYAPCでお会いした時に教えていただいた。
-      </p>
-      <p>
-        <code>peitho preview</code>
-        にはスライド本文をクリックして直接編集する機能がある（
-        <a href="/blog/2026/09/21/1/">
-          前回の記事
-        </a>
-        で書いたやつ）。ただし、
-        <code>accepts=&quot;inline&quot; arity=&quot;1..*&quot;</code>
-        のスロットに見出しが複数入っている場合、見出しをひとつずつクリックして編集することができなかった。
-      </p>
-      <p>
-        以前は見出しごとに編集用の
-        <code>&lt;span&gt;</code>
-        で包んでいたのだけど、そうするとpreviewとビルド結果でHTMLの構造が変わってしまい、
-        <code>.slot-title &gt; em</code>
-        のようなセレクタがpreviewでだけ効かなくなる。なので
-        <a href="https://github.com/mizzy/peitho/pull/679">
-          PR #679
-        </a>
-        でこのラッパーを外していて、その結果、見出しごとの編集ができなくなっていた。
-      </p>
-      <p>
-        kobakenさんの提案は、HTMLコメントで各見出しの始まりを示せば良いのでは、というもの。コメントは要素を増やさないので、子セレクタはそのまま効く。この提案どおりに実装した（
-        <a href="https://github.com/mizzy/peitho/pull/754">
-          PR #754
-        </a>
-        ）。previewのときだけ、各見出しの前にこういうコメントが入る。
-      </p>
-      <pre class="chroma"><code><span class="line"><span class="cl"><span class="c">&lt;!--peitho-edit {&#34;start&#34;:N,&#34;end&#34;:M,&#34;md&#34;:&#34;...&#34;}--&gt;</span>
-</span></span></code></pre>
-      <p>
-        <code>peitho build</code>
-        の出力にはこのコメントは入らない。
-      </p>
-      <hr />
-      <h2>
-        スマホリモコンのバーをなぞってスライドを移動する（v1.49.0）
-      </h2>
-      <p>
-        YAPCの1日目、lestrratさんにお会いした時に、口頭で直接要望をいただいて実装した。
-      </p>
-      <p>
-        <a href="/blog/2026/07/18/1/">
-          スマホリモコン
-        </a>
-        には、かめとうさぎのバーが出ている。うさぎの位置が、今のスライドが全体のどのあたりかを示している。このバーの上で指を動かすと、指の位置に対応するスライドに移動できるようにした（
-        <a href="https://github.com/mizzy/peitho/pull/752">
-          PR #752
-        </a>
-        ）。動画のシークバーと同じ操作。
-      </p>
-      <p>
-        2日目のクロージングでlestrratさんがPeithoを使って発表するので、要望をいただいたその日のうちに実装して、翌朝リリースした。
-      </p>
-      <hr />
-      <h2>
-        present中はMacをスリープさせない（v1.50.0）
-      </h2>
-      <p>
-        対応した理由はこれ。lestrratさんはスマホリモコンを使って発表するスタイルなのだが、自分は直接PCを操作する形でしか発表したことがなかったので、この問題に気づいてなかった。
+        のこのポスト。
       </p>
       <blockquote class="twitter-tweet">
-        <a href="https://x.com/gosukenator/status/2126967345185005657"></a>
+        <a href="https://x.com/tokuhirom/status/2127932555311903046"></a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
       <p>
-        <code>peitho present</code>
-        で
-        <code>caffeinate</code>
-        を起動するようにした（
-        <a href="https://github.com/mizzy/peitho/issues/757">
-          issue #757
-        </a>
-        、
-        <a href="https://github.com/mizzy/peitho/pull/759">
-          PR #759
-        </a>
-        ）。
-      </p>
-      <pre class="chroma"><code><span class="line"><span class="cl">/usr/bin/caffeinate -d -i -w &lt;peithoのpid&gt;
-</span></span></code></pre>
-      <p>
-        <code>-d</code>
-        がディスプレイのスリープ、
-        <code>-i</code>
-        がアイドル時のシステムスリープを止める。
-        <code>-w</code>
-        でPeithoのプロセスに紐づけているので、Peithoが終われば、クラッシュでも
-        <code>kill -9</code>
-        でも一緒に終わる。なのでPeitho側に後始末のコードがない。
+        <code>export pptx</code>
+        、自分に需要がないから入れてなかった、というのもあるのだけど、実は以前に試しに実装させてみたところ、生成されたファイルをPowerPointで開いたら、壊れてるので修復しますか、といったダイアログが出たので、対応めんどくさそうだな、と思ってやめていた。
       </p>
       <p>
-        <code>caffeinate</code>
-        の起動に失敗した場合は警告を出すだけで、発表はそのまま始まる。無効にするフラグはつけていない。
-      </p>
-      <p>
-        スマホリモコン側のスリープは防げていない。ブラウザから画面のスリープを止めるには
-        <a href="https://developer.mozilla.org/ja/docs/Web/API/Screen_Wake_Lock_API">
-          Screen Wake Lock API
-        </a>
-        を使うのだけど、このAPIはHTTPSか
-        <code>localhost</code>
-        で開いたページでしか使えない。スマホリモコンは
-        <code>http://&lt;PCのIPアドレス&gt;:6173</code>
-        というHTTPのURLをスマホで開くものなので、使えない。
+        が、tokuhiromさんのポストを見て、再チャレンジしてみるか、と思って入れてみた。以前は軽くお試しぐらいの感覚でClaude Codeに実装させてみたのだけど、それだとうまくいかなかったので、今回は最初にしっかりと設計や方向性をClaude Codeと練ってから実装させた。
+        <code>export pptx</code>
+        が動くまでに2日半、そこから、画像にする範囲を必要な部分だけに絞ったり、テキストの位置のずれを直したり、PowerPointで実際に開いて確認したり、といった対応をして、リリースまでは5日ぐらいかかった。
       </p>
       <hr />
       <h2>
-        peitho export html（v1.51.0）
+        使い方
       </h2>
-      <p>
-        <a href="https://github.com/lestrrat">
-          lestrratさん
-        </a>
-        から、
-        <code>peitho export html</code>
-        を追加するPRをもらった（
-        <a href="https://github.com/mizzy/peitho/pull/761">
-          PR #761
-        </a>
-        ）。
-      </p>
-      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> html
+      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> pptx
 </span></span></code></pre>
       <p>
-        全スライドを1ページに縦に並べたHTMLを書き出す。スライドは最終状態で、スピーカーノートは入らない。
-        <code>--title</code>
-        でタイトルを、
-        <code>--og-slide</code>
-        と
-        <code>--base-url</code>
-        でOG画像にするスライドを指定できる（OG画像をつくるときはChromeが必要）。
+        デッキと同じディレクトリに
+        <code>&lt;デッキ名&gt;.pptx</code>
+        ができる。出力先は
+        <code>-o</code>
+        で変えられる。
       </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> pptx deck.md -o out.pptx
+</span></span></code></pre>
+      <p>
+        書き出すときは、裏でChromeを起動してスライドを描画させ、テキストの位置や大きさを測っている。なので
+        <code>export pdf</code>
+        と同じく、Chromeがインストールされている必要がある。
+      </p>
+      <hr />
+      <h2>
+        どんなpptxができるか
+      </h2>
+      <p>
+        スライド1枚につきスクリーンショットを1枚貼る、という方式ではない。PowerPointで開いて、そのまま編集できるファイルを書き出す。
+      </p>
+      <ul>
+        <li>
+          テキストは、画像ではなくテキストとして入る。リストやコードブロックも編集できるテキストになる
+        </li>
+        <li>
+          Peithoのレイアウトは、PowerPointのスライドレイアウトになる。各スライドのテキストはそのプレースホルダに入り、位置や書式はスライドレイアウトから引き継ぐ
+        </li>
+        <li>
+          Markdownの表は、PowerPointの表になる
+        </li>
+        <li>
+          Markdownの画像は、PowerPointの画像になる。GIFはアニメーションしたまま入る
+        </li>
+        <li>
+          リンクはハイパーリンクになる
+        </li>
+        <li>
+          スピーカーノートは、PowerPointのノート欄に入る
+        </li>
+      </ul>
       <p>
         <code>peitho build</code>
-        でつくる配布用のビューアとの違いはこう。
-      </p>
-      <ul>
-        <li>
-          ビューアは1枚ずつ表示する。
-          <code>export html</code>
-          は全スライドを1ページに並べる
-        </li>
-        <li>
-          ビューアは
-          <code>manifest.json</code>
-          やスライドを
-          <code>fetch</code>
-          するのでHTTPサーバが要る。
-          <code>export html</code>
-          は全スライドが
-          <code>index.html</code>
-          に入っているので
-          <code>file://</code>
-          で開ける
-        </li>
-      </ul>
-      <p>
-        <code>export pdf</code>
-        だと、アニメーションGIFは1コマの静止画になってしまう。
-        <code>export html</code>
-        ならGIFは動いたままなので、アニメーションを残したまま、通して読める形で配布できる。
-      </p>
-      <p>
-        lestrratさんのPRをマージした後、Peithoのそれまでの挙動と一貫性を持たせる形で修正を入れた（
-        <a href="https://github.com/mizzy/peitho/pull/763">
-          PR #763
-        </a>
-        ）。
-      </p>
-      <ul>
-        <li>
-          スライドの載せ方をビューアと同じ仕組みにして、レイアウトの
-          <code>&lt;script&gt;</code>
-          がビューアと同じように動くようにした
-        </li>
-        <li>
-          キー操作を他の画面と共通のものに揃えた。PageUp/PageDownが効くので、クリッカーで操作できる
-        </li>
-        <li>
-          出力先のディレクトリがビルドの入力を含んでいる場合は、書き込む前にエラーにした
-        </li>
-      </ul>
-      <p>
-        最後のものは
-        <code>export html</code>
-        だけの話ではない。それまでは
-        <code>peitho build --out .</code>
-        とすると、デッキと同じディレクトリにある
-        <code>fonts/</code>
         や
-        <code>assets/</code>
-        を消してしまう可能性があった。出力を書くコマンドすべてで、同じ検査が入っている。
+        <code>export pdf</code>
+        ではスピーカーノートは出力に入らないのだけど、pptxには入る。人に渡すときに見せたくなければ、PowerPointで消してから渡す必要がある。
+      </p>
+      <p>
+        レイアウトが描いているもののうち、スライドの中身ではないもの（レイアウトに直接書いた文字、ロゴ、罫線、グラデーション、影など）は、スライドごとに1枚の背景画像になる。見た目はそのままで、上のテキストを編集しても動かない。
+      </p>
+      <p>
+        デザインの元になるのは、これまでどおりレイアウトのHTMLとテーマのCSSだけ。pptx用のテンプレートを別に用意する必要はない。Chromeで測った結果から、スライドマスター、スライドレイアウト、テーマをつくっている。
+      </p>
+      <p>
+        <code>reveal</code>
+        で段階的に表示するスライドは、
+        <code>export pdf</code>
+        と同じで
+        <code>public_reveal</code>
+        の設定に従う。デフォルトでは全部表示した状態の1枚になり、
+        <code>steps</code>
+        にすると段階ごとに1枚ずつになる。
       </p>
       <hr />
       <h2>
-        スマホリモコンの初動を速くする（v1.51.1）
+        再現度
       </h2>
       <p>
-        YAPCの2日目、クロージングキーノート直前、最前列に座っていたら、壇上のlestrratさんから「スマホリモコン、立ち上がり時の操作が重いんだよね」と苦情をいただいたので、修正を入れた。
+        自分が
+        <a href="https://decks.gosu.ke/yapc-tokyo-2026/">
+          YAPC::Tokyo 2026で発表したスライド
+        </a>
+        を書き出して、同じスライドを
+        <code>peitho preview</code>
+        とPowerPointで開いて並べてみた。それぞれ、上が
+        <code>peitho preview</code>
+        、下がPowerPoint。
       </p>
       <p>
-        26枚のスライドのデッキで、スマホ相当の画面を開いてからNextボタンが押せるようになるまでの時間を測ると、こうだった。
+        なお、スライドで使っているNoto Sans JPをこのMacにはインストールしていないので、PowerPointでは日本語のフォントが別のものに置き換わっている。
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>
-              ネットワーク
-            </th>
-            <th>
-              Nextが押せるまで
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              制限なし
-            </td>
-            <td>
-              94ms
-            </td>
-          </tr>
-          <tr>
-            <td>
-              20ms RTT / 20Mbps
-            </td>
-            <td>
-              958ms
-            </td>
-          </tr>
-          <tr>
-            <td>
-              50ms RTT / 5Mbps
-            </td>
-            <td>
-              2322ms
-            </td>
-          </tr>
-        </tbody>
-      </table>
       <p>
-        原因は3つあった。
+        表紙。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-cover-preview.png" alt="表紙をpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-cover-powerpoint.png" alt="表紙をPowerPointで開いたところ" />
+      </p>
+      <p>
+        画像を並べたスライド。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-books-preview.png" alt="画像を並べたスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-books-powerpoint.png" alt="画像を並べたスライドをPowerPointで開いたところ" />
+      </p>
+      <p>
+        箇条書きのスライド。脚注とリンク、スピーカーノートも入っている。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-list-preview.png" alt="箇条書きのスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-list-powerpoint.png" alt="箇条書きのスライドをPowerPointで開いたところ" />
+      </p>
+      <p>
+        コードのスライド。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-code-preview.png" alt="コードのスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-code-powerpoint.png" alt="コードのスライドをPowerPointで開いたところ" />
+      </p>
+      <hr />
+      <h2>
+        テキストにできないもの
+      </h2>
+      <p>
+        数式、埋め込みカード、Mermaidの図、SVGやWebPの画像は、PowerPointの画像になる。それ以外でも、PowerPointのテキストでは表せないもの（両端揃えのテキストや、PowerPointでは引けない罫線を持つ表など）は、その部分だけ画像になる（
+        <a href="https://github.com/mizzy/peitho/pull/811">
+          PR #811
+        </a>
+        ）。スライドの他の部分は編集できるまま。
+      </p>
+      <p>
+        スライドの中身を画像にしたり、背景に残したりした場合は、書き出し時に
+        <code>note:</code>
+        で表示する。黙って画像にすることはない。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">note: slide &#39;pricing&#39; step 0, slot &#39;body&#39;, fragment &#39;body:2&#39; at source line 41: table was exported as an image because adjacent cells draw different borders on one edge
+</span></span></code></pre>
+      <p>
+        また、フォントはpptxに埋め込まない。デッキで使っているフォントが入っていないマシンで開くと、フォントが置き換わって、改行位置が変わったりする。これは避けようがないので、テーマが
+        <code>@font-face</code>
+        で読み込んでいるWebフォントについては、書き出し時に警告を出すようにしている。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">warning: slide &#39;intro&#39; step 0, slot &#39;title&#39;, fragment &#39;title:0&#39; at source line 1: font &#34;Inter&#34; is not embedded; recipients without it will see substitution and different line breaks
+</span></span></code></pre>
+      <p>
+        手元のマシンにインストールされているフォントは、開く側のマシンに入っているかどうかわからないので、警告は出ない。
+      </p>
+      <p>
+        詳しくは
+        <a href="https://peitho.gosu.ke/guide/cli/#editable-powerpoint">
+          ドキュメント
+        </a>
+        に書いてある。
+      </p>
+      <hr />
+      <h2>
+        まだ崩れるところ
+      </h2>
+      <p>
+        表示が崩れるケースもまだ残っている。いまわかっているのはこのあたり。
       </p>
       <ul>
         <li>
-          スマホリモコンのボタンが、スライドプレビューの読み込みが全部終わるのを待っていた
+          行の途中に、背景画像に残るもの（CSSでサイズを決めたアイコンや、
+          <code>::after</code>
+          で足した矢印など）があると、後ろのテキストがその上に重なる（
+          <a href="https://github.com/mizzy/peitho/issues/814">
+            issue #814
+          </a>
+          ）
         </li>
         <li>
-          スライドのHTMLを1枚ずつ順番に取得していた
-        </li>
-        <li>
-          サーバがリクエストを1つずつ処理していたので、1つの遅いダウンロードが他のリクエストを全部止めていた
+          箇条書きの行頭記号が背景画像に残っている場合、PowerPointで項目を足したり消したりしても、行頭記号はついてこない（
+          <a href="https://github.com/mizzy/peitho/issues/824">
+            issue #824
+          </a>
+          ）
         </li>
       </ul>
       <p>
-        <a href="https://github.com/mizzy/peitho/pull/765">
-          PR #765
-        </a>
-        で、ボタンはマニフェストとノートを読み込んだ時点で使えるようにして、プレビューは裏で読み込むようにした。スライドのHTMLは並行で取得する。サーバは、ボディのないGETをリクエストごとのスレッドで処理する。
+        ひとつめの例。自己紹介のスライドで、リンクの前にアイコンを置いている。
+        <code>peitho preview</code>
+        ではこう表示される。
       </p>
       <p>
-        50MBのファイルを50KB/sでダウンロードしている最中にスマホリモコンを開く、という条件で比べると、1.51.0では25秒たってもNextボタンが押せなかったのが、修正後は117msで押せるようになった。
+        <img src="/images/2026/12/peitho-pptx-profile-preview.png" alt="自己紹介のスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        PowerPointで開くと、アイコンとリンクのテキストが重なっている。アイコンは背景画像に残っていて、テキストはアイコンの分を空けずに続けて書かれるので、位置が合わなくなる。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-pptx-profile-powerpoint.png" alt="自己紹介のスライドをPowerPointで開いたところ" />
+      </p>
+      <hr />
+      <h2>
+        修復ダイアログの原因
+      </h2>
+      <p>
+        以前の実装で出ていた修復ダイアログ、今回あらためて原因を調べたら、ノートマスターとスライドマスターが、同じテーマのファイル（
+        <code>theme1.xml</code>
+        ）を参照していることだった。ノートマスターに専用のテーマ（
+        <code>theme2.xml</code>
+        ）を持たせるだけで、ダイアログは出なくなった。
+      </p>
+      <p>
+        もうひとつ、ノートマスターにタイトルのプレースホルダがあると、やはり修復ダイアログが出る。こちらはそのプレースホルダを消せば出なくなる。
+      </p>
+      <p>
+        どちらもPowerPointは何が悪いのか教えてくれないので、ひとつずつ変えては開いて確かめる、というのをClaude Codeにやってもらった。
+      </p>
+      <p>
+        生成したXMLは全部、テストでECMA-376のスキーマに照らして検証している。ただし、スキーマに合っていても修復ダイアログは出るので、生成したファイルを実際にPowerPointで開いて、ダイアログが出ないことを確かめるスクリプトも用意した。
       </p>
     </article>
     <footer class="foot">
-      <a href="/blog/2026/12/05/1" rel="next">
+      <a href="/blog/2026/12/06/1" rel="next">
         ← older
       </a>
       <a href="/" class="home">
