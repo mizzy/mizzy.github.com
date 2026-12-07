@@ -177,6 +177,23 @@
         なお、スライドで使っているNoto Sans JPをこのMacにはインストールしていないので、PowerPointでは日本語のフォントが別のものに置き換わっている。
       </p>
       <p>
+        また、このスライドはそのままだと
+        <code>export pptx</code>
+        に失敗する。テーマのCSSが、存在しないCSSを
+        <code>@import</code>
+        している行があるため。
+        <code>peitho build</code>
+        や
+        <code>export pdf</code>
+        はこれを無視して進むのだけど、
+        <code>export pptx</code>
+        だけがエラーになる（
+        <a href="https://github.com/mizzy/peitho/issues/829">
+          issue #829
+        </a>
+        ）。今回はその行を外してから書き出している。こちらは対応中。
+      </p>
+      <p>
         表紙。
       </p>
       <p>

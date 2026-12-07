@@ -46,6 +46,7 @@
 <h2>再現度</h2>
 <p>自分が<a href="https://decks.gosu.ke/yapc-tokyo-2026/">YAPC::Tokyo 2026で発表したスライド</a>を書き出して、同じスライドを<code>peitho preview</code>とPowerPointで開いて並べてみた。それぞれ、上が<code>peitho preview</code>、下がPowerPoint。</p>
 <p>なお、スライドで使っているNoto Sans JPをこのMacにはインストールしていないので、PowerPointでは日本語のフォントが別のものに置き換わっている。</p>
+<p>また、このスライドはそのままだと<code>export pptx</code>に失敗する。テーマのCSSが、存在しないCSSを<code>@import</code>している行があるため。<code>peitho build</code>や<code>export pdf</code>はこれを無視して進むのだけど、<code>export pptx</code>だけがエラーになる（<a href="https://github.com/mizzy/peitho/issues/829">issue #829</a>）。今回はその行を外してから書き出している。こちらは対応中。</p>
 <p>表紙。</p>
 <p><img src="/images/2026/12/peitho-pptx-cover-preview.png" alt="表紙をpeitho previewで表示したところ" /></p>
 <p><img src="/images/2026/12/peitho-pptx-cover-powerpoint.png" alt="表紙をPowerPointで開いたところ" /></p>
