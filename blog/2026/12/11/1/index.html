@@ -1,0 +1,678 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en-us">
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <title>
+      Peithoにexport keyxを入れた - Gosuke Miyashita
+    </title>
+    <meta name="author" content="Gosuke Miyashita"/>
+    <meta name="description" content="自作プレゼンツール Peitho に、Keynoteで編集できるファイルを書き出す peitho export keyx を入れた。 v1.53.0 でリリースしている。 前回の記事 で書いた export pptx のKeynote版。 …"/>
+    <meta name="Hatena::Bookmark" content="nocomment"/>
+    <link rel="author" href="https://www.hatena.ne.jp/MIZZY/"/>
+    <!-- OGP -->
+    <meta property="og:title" content="Peithoにexport keyxを入れた"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:url" content="https://mizzy.org/blog/2026/12/11/1/"/>
+    <meta property="og:image" content="https://mizzy.org/blog/2026/12/11/1/ogp.png"/>
+    <meta property="og:description" content="自作プレゼンツール Peitho に、Keynoteで編集できるファイルを書き出す peitho export keyx を入れた。 v1.53.0 でリリースしている。 前回の記事 で書いた export pptx のKeynote版。 …"/>
+    <meta property="og:site_name" content="Gosuke Miyashita"/>
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content="Peithoにexport keyxを入れた"/>
+    <meta name="twitter:image" content="https://mizzy.org/blog/2026/12/11/1/ogp.png"/>
+    <link rel="alternate" type="application/rss+xml" href="/atom.xml"/>
+    <link rel="stylesheet" href="/css/base.css" type="text/css" media="screen, projection"/>
+    <link rel="stylesheet" href="/css/chroma.css" type="text/css"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <link rel="icon" href="/favicon.png" type="image/png"/>
+  </head>
+  <body>
+    <header class="head">
+      <a href="/" class="name">
+        Gosuke Miyashita
+      </a>
+      <span class="nav">
+        <a href="/archive/">
+          archive
+        </a>
+        <a href="/notes/">
+          notes
+        </a>
+        <a href="https://gosu.ke/" target="_blank" rel="noopener">
+          about
+        </a>
+        <a href="/atom.xml">
+          feed
+        </a>
+      </span>
+    </header>
+    <article>
+      <h1>
+        <a href="/blog/2026/12/11/1">
+          Peithoにexport keyxを入れた
+        </a>
+      </h1>
+      <div class="byline">
+        11 December 2026
+      </div>
+      <p>
+        自作プレゼンツール
+        <a href="https://github.com/mizzy/peitho">
+          Peitho
+        </a>
+        に、Keynoteで編集できるファイルを書き出す
+        <code>peitho export keyx</code>
+        を入れた。
+        <a href="https://github.com/mizzy/peitho/releases/tag/v1.53.0">
+          v1.53.0
+        </a>
+        でリリースしている。
+        <a href="/blog/2026/12/07/1/">
+          前回の記事
+        </a>
+        で書いた
+        <code>export pptx</code>
+        のKeynote版。
+      </p>
+      <p>
+        リリースの翌日に、不具合をいくつか直した
+        <a href="https://github.com/mizzy/peitho/releases/tag/v1.53.1">
+          v1.53.1
+        </a>
+        を出している。この記事の内容は、v1.53.1で確かめたもの。
+      </p>
+      <p>
+        きっかけは、
+        <code>export pptx</code>
+        を入れたときにmiyagawaさんからもらった返信。Appleの
+        <a href="https://github.com/apple/creator-studio-doc-format">
+          creator-studio-doc-format
+        </a>
+        を教えてもらった。
+      </p>
+      <blockquote class="twitter-tweet">
+        <a href="https://x.com/miyagawa/status/2129887787407364168"></a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+      <hr />
+      <h2>
+        .keyxとは
+      </h2>
+      <p>
+        <code>.keyx</code>
+        はKeynote Interchange Formatというファイル形式で、Appleが
+        <a href="https://developer.apple.com/documentation/keynoteinterchangeformat">
+          ドキュメント
+        </a>
+        とJSON Schemaを公開している。読み書きするためのPythonライブラリ
+        <a href="https://github.com/apple/creator-studio-doc-format">
+          apple/creator-studio-doc-format
+        </a>
+        もある（Peithoはこのライブラリは使っていない）。
+      </p>
+      <p>
+        中身はZIPで、JSONと画像などのファイルが入っている。Peithoが書き出したものを
+        <code>unzip -l</code>
+        で見るとこうなっている。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">    82522  01-01-1980 00:00   main.json
+</span></span><span class="line"><span class="cl">       25  01-01-1980 00:00   manifest.json
+</span></span><span class="line"><span class="cl">    11697  01-01-1980 00:00   presets.json
+</span></span><span class="line"><span class="cl">   239014  01-01-1980 00:00   Data/resource-1.png
+</span></span><span class="line"><span class="cl">   ...
+</span></span></code></pre>
+      <p>
+        注意点がふたつある。
+      </p>
+      <ul>
+        <li>
+          <code>.keyx</code>
+          を開けるのはKeynote 16。それより前のKeynoteでは開けない（Keynote 14.3で試して開けなかった）。古いKeynoteの場合は、
+          <code>export pptx</code>
+          で書き出したpptxをKeynoteで開けば良い
+        </li>
+        <li>
+          <code>.keyx</code>
+          は、ほかのツールとプレゼンテーションをやり取りするための形式（
+          <a href="https://developer.apple.com/documentation/keynoteinterchangeformat/understanding-keynote-interchange-format-structure">
+            Appleのドキュメント
+          </a>
+          の説明）。Keynoteで開いて保存すると
+          <code>.key</code>
+          になる
+        </li>
+      </ul>
+      <p>
+        また、この形式のバージョンは1.0 betaとのこと。
+      </p>
+      <hr />
+      <h2>
+        使い方
+      </h2>
+      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> keyx
+</span></span></code></pre>
+      <p>
+        デッキと同じディレクトリに
+        <code>&lt;デッキ名&gt;.keyx</code>
+        ができる。出力先は
+        <code>-o</code>
+        で変えられる。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">peitho <span class="nb">export</span> keyx deck.md -o out.keyx
+</span></span></code></pre>
+      <p>
+        オプションは
+        <code>-o</code>
+        （
+        <code>--out</code>
+        ）だけ。
+      </p>
+      <p>
+        仕組みは
+        <code>export pptx</code>
+        と同じで、裏でChromeを起動してスライドを描画させ、テキストの位置や大きさを測って、その位置にKeynoteのオブジェクトを書いている。なのでChromeがインストールされている必要がある。測るところから、何をテキストにして何を画像にするかを決めるところまでは、
+        <code>export pptx</code>
+        と同じコードを使っている。
+      </p>
+      <p>
+        デザインの元になるのも、
+        <code>export pptx</code>
+        と同じくレイアウトのHTMLとテーマのCSSだけ。Keynoteのテーマを別に用意する必要はない。
+      </p>
+      <hr />
+      <h2>
+        どんなkeyxができるか
+      </h2>
+      <p>
+        Keynoteで開いて、そのまま編集できるファイルを書き出す。
+      </p>
+      <ul>
+        <li>
+          Peithoのレイアウトは、同じ名前のKeynoteのスライドレイアウトになる。スロットの最初のテキストはそのプレースホルダになる。
+          <code>title</code>
+          スロットがタイトル、それ以外で最初のテキストのスロットが本文、残りのスロットはスロット名のタグがついたプレースホルダ
+        </li>
+        <li>
+          リストはKeynoteのリストになる
+        </li>
+        <li>
+          コードブロックはテキストになる。コードブロックの枠は、テキストとは別の図形になる（角丸の枠も）
+        </li>
+        <li>
+          Markdownの表は、Keynoteの表になる
+        </li>
+        <li>
+          Markdownの画像は、Keynoteの画像になる。ブラウザでの表示と同じように切り抜かれ、角が丸くなる
+        </li>
+        <li>
+          外部へのリンクはハイパーリンクになる。相対リンク、
+          <code>#</code>
+          だけのリンク、対応していないスキームのリンクは、見た目だけ残したテキストになって、
+          <code>note:</code>
+          が出る
+        </li>
+        <li>
+          スピーカーノートは、Keynoteの発表者ノートに入る
+        </li>
+      </ul>
+      <p>
+        <code>export pptx</code>
+        と同じく、
+        <code>peitho build</code>
+        や
+        <code>export pdf</code>
+        では出力に入らないスピーカーノートが、keyxには入る。人に渡すときに見せたくなければ、Keynoteで消してから渡す必要がある。
+      </p>
+      <p>
+        アニメーションGIFやアニメーションPNGは、ループするムービーとして書き出す。Keynoteは画像のアニメーションを落としてしまうため。
+      </p>
+      <p>
+        <code>reveal</code>
+        で段階的に表示するスライドは、
+        <code>public_reveal</code>
+        の設定に従う。デフォルトでは全部表示した状態の1枚になり、
+        <code>steps</code>
+        にすると段階ごとに1枚ずつになる。この形式にはビルドやトランジションがないので、Keynoteのアニメーションにはならない。
+      </p>
+      <p>
+        下書きのスライド（draft）と
+        <code>present_only</code>
+        のスライドは、keyxには入らない。
+      </p>
+      <hr />
+      <h2>
+        再現度
+      </h2>
+      <p>
+        自分が
+        <a href="https://decks.gosu.ke/yapc-tokyo-2026/">
+          YAPC::Tokyo 2026で発表したスライド
+        </a>
+        をv1.53.1で書き出して、Keynote 16.0で開いてみた。前回の記事でpptxにしたのと同じスライド。
+      </p>
+      <p>
+        このスライドは111枚で、
+        <code>public_reveal: steps</code>
+        にしているので、段階的に表示するスライドが段階ごとに分かれて、keyxでは126枚になる。書き出しにかかった時間は30秒ほど。
+      </p>
+      <p>
+        前回の記事で、テーマのCSSが存在しないCSSを
+        <code>@import</code>
+        しているので、その行を外さないと
+        <code>export pptx</code>
+        に失敗する、と書いた。いまは警告を出して、その
+        <code>@import</code>
+        を飛ばして進むようになっているので、スライドには手を入れずにそのまま書き出せる。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">warning: 00-fonts.css imports &#34;fonts/inter/index.css&#34;, which is not a file in the output; browsers ignore it and the PowerPoint and Keynote exports skip it
+</span></span></code></pre>
+      <p>
+        Keynoteでは126枚とも開けた。
+      </p>
+      <p>
+        keyxにはフォント名が「Noto Sans JP Thin」と書かれている。このMacにNoto Sans JPが入っていない状態で開くと、Keynoteはフォントが見つからないという警告を1件出して、文字をすべて別のフォントに置き換えて表示した。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-warnings.png" alt="Keynoteの警告パネル" />
+      </p>
+      <p>
+        Noto Sans JP（可変フォントの
+        <code>NotoSansJP[wght].ttf</code>
+        ）を入れた状態で開くと、警告は出ず、Noto Sans JPで表示された。以下は、フォントを入れた状態で確かめたもの。
+      </p>
+      <p>
+        126枚すべてについて、ブラウザでの表示（
+        <code>export pdf</code>
+        で書き出したPDF）とKeynoteでの表示を並べて見比べた。
+      </p>
+      <ul>
+        <li>
+          中身が欠けているスライドや、位置が大きくずれているスライドはなかった
+        </li>
+        <li>
+          文字が、ブラウザでの表示より太く見える
+        </li>
+        <li>
+          18枚で、行の折り返す位置が違う。このスライドのテーマは
+          <code>word-break: auto-phrase</code>
+          を指定していて、ブラウザでは文節の区切りで折り返すが、Keynoteでは行の端まで文字を詰めてから折り返す
+        </li>
+        <li>
+          インラインコードの前後の余白がなくなっている。背景の四角は背景画像のほうに入っているので、テキストの位置と合っていない
+        </li>
+        <li>
+          箇条書きの行頭の「•」が、ブラウザでの表示より小さい
+        </li>
+        <li>
+          自己紹介のスライドで、リンクの前に置いたアイコンとリンクのテキストが重なっている。前回の記事に書いた、pptxでの崩れと同じもの
+        </li>
+        <li>
+          脚注の番号が2つ続くところで、ブラウザでは「1,2」と表示されるものが、Keynoteでは「12」になっている（
+          <a href="https://github.com/mizzy/peitho/issues/904">
+            issue #904
+          </a>
+          ）。この「,」はテーマのCSSが
+          <code>::before</code>
+          で足しているもの
+        </li>
+      </ul>
+      <p>
+        フォントが入っていない状態では、文字の幅も変わるので、折り返す位置が違うスライドは20枚ほどあった。
+      </p>
+      <p>
+        以下、それぞれ上が
+        <code>peitho preview</code>
+        、下がKeynote。
+        <code>peitho preview</code>
+        のほうは、発表時にだけ表示するスライドが先頭に1枚入っているので、ページ番号が1つずれている。Keynoteのほうは、表示メニューで「発表者ノートを表示」を選んで、スライドの下にスピーカーノートを出している。
+      </p>
+      <p>
+        表紙。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-cover-preview.png" alt="表紙をpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-cover-keynote.png" alt="表紙をKeynoteで開いたところ" />
+      </p>
+      <p>
+        箇条書きのスライド。脚注とリンク、スピーカーノートも入っている。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-list-preview.png" alt="箇条書きのスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-list-keynote.png" alt="箇条書きのスライドをKeynoteで開いたところ" />
+      </p>
+      <p>
+        コードのスライド。1行めの脚注の番号は「12」になっている。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-code-preview.png" alt="コードのスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-code-keynote.png" alt="コードのスライドをKeynoteで開いたところ" />
+      </p>
+      <p>
+        図のスライド。図は1枚の画像になっていて、タイトルはテキストのまま。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-diagram-preview.png" alt="図のスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-diagram-keynote.png" alt="図のスライドをKeynoteで開いたところ" />
+      </p>
+      <p>
+        自己紹介のスライド。アイコンとリンクのテキストが重なっている。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-profile-preview.png" alt="自己紹介のスライドをpeitho previewで表示したところ" />
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-profile-keynote.png" alt="自己紹介のスライドをKeynoteで開いたところ" />
+      </p>
+      <p>
+        Keynoteの右側に出ているとおり、スライドレイアウトはPeithoのレイアウトの名前になっている。このスライドでは
+        <code>cover</code>
+        、
+        <code>profile</code>
+        、
+        <code>books</code>
+        、
+        <code>topic</code>
+        、
+        <code>section</code>
+        、
+        <code>code</code>
+        、
+        <code>diagram</code>
+        、
+        <code>code-between</code>
+        、
+        <code>quote</code>
+        の9つ。
+      </p>
+      <h3>
+        テキストのままのものと、画像になったもの
+      </h3>
+      <p>
+        タイトル、本文の段落、箇条書き、コードブロック、脚注、ページ番号は、Keynoteのテキストになっている。
+      </p>
+      <p>
+        画像になったのは、書き出し時に
+        <code>note:</code>
+        が出た26か所。
+      </p>
+      <ul>
+        <li>
+          図（22か所）。段階的に表示する図は、段階ごとに1枚ずつの画像になる
+        </li>
+        <li>
+          SVGを直接埋め込んでいるところ（2か所）
+        </li>
+        <li>
+          表（1か所）。このスライドの表は、Keynoteの表のセルでは表せない罫線を持っているので、Keynoteの表にはならなかった
+        </li>
+        <li>
+          アジェンダの一覧（1か所）。テキストがflexやgridのコンテナの直下に置かれているため
+        </li>
+      </ul>
+      <pre class="chroma"><code><span class="line"><span class="cl">note: slide &#39;ch2-outcome-table&#39; step 0, slot &#39;body&#39;, fragment &#39;body:0&#39; at source line 274: table was exported as an image because its borders cannot be represented as table cell borders
+</span></span><span class="line"><span class="cl">note: slide &#39;agenda&#39; step 0, slot &#39;body&#39;, fragment &#39;body:0&#39; at source line 97: content was exported as an image because its text is directly inside a flex or grid container
+</span></span></code></pre>
+      <p>
+        他に、背景画像に残ったものとして、スライドの中身についている罫線（9か所）、
+        <code>::before</code>
+        などで足したもの（2か所）、影（1か所）の
+        <code>note:</code>
+        が出ている。
+      </p>
+      <h3>
+        v1.53.1で直ったもの
+      </h3>
+      <p>
+        このスライドの章扉では、見出しを画面には表示せず、HTMLには残している（1pxの箱に入れて、
+        <code>clip-path: inset(50%)</code>
+        で隠す、というよくあるやり方）。v1.53.0では、この見出しが隠れているものとして扱われず、幅1pxのテキストとして書き出されていた。Keynoteで開くと、白い文字が1文字ずつ縦に並んで見える。
+      </p>
+      <p>
+        v1.53.1では、レイアウトのCSSが隠しているものとして扱って、書き出さないようにした（
+        <a href="https://github.com/mizzy/peitho/issues/889">
+          issue #889
+        </a>
+        ）。左がv1.53.0、右がv1.53.1で書き出したものを、それぞれKeynoteで開いたところ（フォントを入れる前に撮ったもの）。
+      </p>
+      <p>
+        <img src="/images/2026/12/peitho-keyx-yapc-section.png" alt="章扉のスライド。左がv1.53.0、右がv1.53.1" />
+      </p>
+      <p>
+        書き出さなかったものは
+        <code>note:</code>
+        で表示する。章扉は10枚あるので、10件出る。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">note: slide &#39;ch1-create-read&#39; step 0, slot &#39;title&#39;, fragment &#39;title:0&#39; at source line 111: content is hidden by the layout&#39;s CSS and was not exported
+</span></span></code></pre>
+      <hr />
+      <h2>
+        Keynoteで編集したときの挙動
+      </h2>
+      <p>
+        Keynote 16.0で編集したときにどうなるかは、スクリプトでKeynoteを操作して確かめて、
+        <a href="https://github.com/mizzy/peitho/blob/main/docs/testing/editable-keyx-keynote.md">
+          記録
+        </a>
+        を残している。
+      </p>
+      <ul>
+        <li>
+          スライドレイアウトのほうでタイトルや本文の位置、フォント、サイズ、色を変えると、そのレイアウトを使っているスライドも変わる。タグのついたテキストや画像のプレースホルダも同じ。スライドが自分で持っている位置や書式は、そのまま残る
+        </li>
+        <li>
+          スロットの2つめ以降のテキストのかたまりや、2枚め以降の画像は、プレースホルダではない普通のオブジェクトなので、レイアウトを変えてもついてこない
+        </li>
+        <li>
+          レイアウトから新しいスライドをつくると、そのレイアウトのプレースホルダと背景が入る。タグのついたテキストのプレースホルダには、スロット名がテキストとして入っているので、それを書き換えて使う
+        </li>
+        <li>
+          番号つきリストの途中に項目を足すと、後ろの番号がずれる。1以外から始まるリストは、その番号から始まる
+        </li>
+        <li>
+          表のセルを編集しても、表の大きさは変わらない
+        </li>
+        <li>
+          画像を置き換えても、枠の位置と大きさ、角丸は残る
+        </li>
+      </ul>
+      <p>
+        ページ番号は、
+        <code>public_reveal: final</code>
+        （デフォルト）の場合はKeynoteのスライド番号になる。なので、スライドを並べ替えると番号もついてくる。ただし、テーマが番号の前に文字を置いている場合（
+        <code>Page 3</code>
+        のような形）は、ただのテキストになって
+        <code>note:</code>
+        が出る。Keynoteのスライド番号は、番号が先頭に来る形にしかできないため。
+        <code>3 / 12</code>
+        のような形の、総数のほうもただのテキストになる。
+        <code>public_reveal: steps</code>
+        の場合は、ページ番号はすべてただのテキストになる。
+      </p>
+      <hr />
+      <h2>
+        テキストにできないもの
+      </h2>
+      <p>
+        何が画像になり、何が背景に残るかは、
+        <code>export pptx</code>
+        と同じ測り方で決めているので、
+        <a href="/blog/2026/12/07/1/">
+          前回の記事
+        </a>
+        に書いたものと同じ。
+      </p>
+      <ul>
+        <li>
+          レイアウトが描いているもののうち、スライドの中身ではないものは、スライドごとに1枚の背景画像になる
+        </li>
+        <li>
+          数式、埋め込みカード、SVGやWebPの画像、Keynoteのテキストでは表せないものは、その部分だけ画像になる
+        </li>
+        <li>
+          スライドの中身についている影やグラデーション、
+          <code>::before</code>
+          や
+          <code>::after</code>
+          で足したものは、背景画像に残る
+        </li>
+      </ul>
+      <p>
+        <code>export pptx</code>
+        と同じく、これらは書き出し時に
+        <code>note:</code>
+        で表示する。上のスライドで出たのはこういうもの。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">note: slide &#39;ch4-kinds&#39; step 0, slot &#39;figure&#39;, fragment &#39;figure:0&#39; at source line 527: content is rasterized as a picture
+</span></span><span class="line"><span class="cl">note: slide &#39;ch9-preface&#39; step 0, slot &#39;cover&#39;, fragment &#39;cover:0&#39; at source line 1515: in-content shadow remains in the background
+</span></span></code></pre>
+      <p>
+        v1.53.1からは、リストや引用の中で段落が横に並んでいたり重なっていたりする場合も、その部分が1枚の画像になる。v1.53.0では、こういうものがあると書き出し全体がエラーになっていた。
+      </p>
+      <p>
+        フォントはkeyxに埋め込まない。テーマが
+        <code>@font-face</code>
+        で読み込んでいるWebフォントについては、書き出し時に警告を出す。上のスライドで出たのはこれ。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">warning: slide &#39;cover&#39; step 0, slot &#39;title&#39;, fragment &#39;title:0&#39; at source line 20: font &#34;Noto Sans JP Thin&#34; is not embedded in the .keyx; Keynote shows a substitute font on a computer without it
+</span></span></code></pre>
+      <p>
+        Keynoteのほうも、そのフォントが入っていなければ、上の画像のとおり、開いたときに同じフォントを警告に出す。
+      </p>
+      <p>
+        フォントについては、もうひとつKeynote特有の話がある。Keynoteのテキストのスタイルは、フォントをひとつしか持てない。なので、テーマが欧文と日本語で別のフォントを指定している場合は、テキストを日本語の部分とそれ以外の部分に分けて、それぞれにフォントを書いている（
+        <a href="https://github.com/mizzy/peitho/issues/867">
+          issue #867
+        </a>
+        ）。
+        <code>…</code>
+        、
+        <code>※</code>
+        、
+        <code>→</code>
+        のような記号は、欧文のフォントになる。
+      </p>
+      <hr />
+      <h2>
+        エラーになるもの
+      </h2>
+      <p>
+        書き出せずにエラーで止まるものが3つある。エラーには、どのスライドのどの部分かが出る。
+      </p>
+      <ul>
+        <li>
+          0.25ptより細い、または100ptより太い罫線を持つ枠や表のセル。ファイル形式の制限なので、レイアウトのCSSで罫線を変える必要がある
+        </li>
+        <li>
+          切り抜かれている、または角が丸くなっているアニメーション画像。アニメーション画像はムービーとして書き出すのだけど、Keynoteのムービーにはマスクがないため
+        </li>
+        <li>
+          行区切りや段落区切りの文字（U+2028、U+2029、U+000B、U+000C、U+0085）を含むテキスト。普通の改行は関係ない
+        </li>
+      </ul>
+      <p>
+        3つめを実際に試すと、こう表示される。
+      </p>
+      <pre class="chroma"><code><span class="line"><span class="cl">error: Keynote export failed
+</span></span><span class="line"><span class="cl">       caused by: slide &#39;title&#39; step 0, slot &#39;body&#39;, fragment &#39;body:0&#39; at source line 3: text contains U+2028, which cannot be written inside Keynote text; remove it from the Markdown
+</span></span></code></pre>
+      <p>
+        他に、黙って変わるのではなく
+        <code>note:</code>
+        を出して調整するものがある。
+      </p>
+      <ul>
+        <li>
+          Keynoteの表は、セルの左右の余白を2ptより小さくできない。測った余白がそれより小さい場合は、2ptにする
+        </li>
+        <li>
+          9段より深いリストは、9段めとして書く。番号はそのまま
+        </li>
+      </ul>
+      <hr />
+      <h2>
+        確認の方法
+      </h2>
+      <p>
+        生成した
+        <code>main.json</code>
+        は、テストでAppleのJSON Schemaに照らして検証している。スキーマのアーカイブにはライセンスの記載がないので、リポジトリにはコミットしていない。テストがAppleの公開URLから取得して、リポジトリに書いてあるSHA-256と照らし合わせる。
+      </p>
+      <p>
+        ただし、スキーマに合っていても、Keynoteで正しく表示されるとは限らない。Keynoteは、読めないものがあってもファイルを開くのをやめず、その部分を落として開く。たとえば、スライドが存在しないレイアウトを指していると、警告を出したうえで最初のレイアウトを使う。存在しないプリセット（スタイルの定義）を指している場合は、警告も出さずに別のフォントで表示する。
+      </p>
+      <p>
+        なので、
+        <code>export pptx</code>
+        でPowerPointに対してやったのと同じく、実際のKeynote 16で開いて確かめる手順を用意している。13項目のチェックリストがあって、書き出し処理のソースを変えたら、やり直さないとテストが通らないようにしている。
+      </p>
+      <p>
+        v1.53.0のリリース前の確認では、25個のkeyxを書き出して、ブラウザでの表示とKeynoteでの表示を並べた画像101枚を見比べている。1回めの確認では、番号つきリストに項目を足しても番号がずれない、という不具合が見つかった（
+        <a href="https://github.com/mizzy/peitho/issues/898">
+          issue #898
+        </a>
+        ）。すべての項目に開始番号を明示して書いていたのが原因で、Keynoteが自分で数えられるところには書かないように直してからリリースしている。
+      </p>
+      <p>
+        リンクについては、リンク先がkeyxに書いたものと一致していることを、KeynoteからPDFを書き出して確かめている。Keynoteで実際にクリックして開くことは、スクリプトではできないので、手で確かめた（
+        <a href="https://github.com/mizzy/peitho/issues/900">
+          issue #900
+        </a>
+        ）。
+      </p>
+      <hr />
+      <h2>
+        まだ確かめていないこと
+      </h2>
+      <ul>
+        <li>
+          フォントを入れた状態で、文字がブラウザでの表示より太く見える原因
+        </li>
+        <li>
+          脚注の番号の間の「,」（
+          <a href="https://github.com/mizzy/peitho/issues/904">
+            issue #904
+          </a>
+          ）が、背景画像に入っていないのか、入っているけれど隠れたりずれたりしているのか
+        </li>
+        <li>
+          Keynoteの画面を手で操作しての編集。編集の確認は、すべてKeynoteのスクリプティングインターフェース経由で行っている
+        </li>
+        <li>
+          Keynote 16.0以外のバージョン
+        </li>
+        <li>
+          英語表示のKeynoteでの警告の内容
+        </li>
+      </ul>
+      <p>
+        詳しくは
+        <a href="https://peitho.gosu.ke/guide/cli/#editable-keynote">
+          ドキュメント
+        </a>
+        に書いてある。
+      </p>
+    </article>
+    <footer class="foot">
+      <a href="/blog/2026/12/07/1" rel="next">
+        ← older
+      </a>
+      <a href="/" class="home">
+        mizzy.org · since 2005
+      </a>
+      <span></span>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({startOnLoad: true, theme: 'dark'});
+    </script>
+  </body>
+</html>
