@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform vs CDKを言語面で比べると、差は記述自由度の所在に出る - notes</title>
+<meta name="description" content="Terraform vs CDKを言語面(HCLと汎用言語)だけに絞り、既存ノートの主張を並べ直した入口。差は「DSLか汎用言語か」ではなく、記述自由度を言語が決めるか規約に委ねるかに出る。">
+<meta property="og:title" content="Terraform vs CDKを言語面で比べると、差は記述自由度の所在に出る">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mizzy.org/notes/terraform-vs-cdk-language-comparison.html">
+<meta property="og:image" content="https://mizzy.org/notes/ogp/terraform-vs-cdk-language-comparison.png">
+<meta property="og:description" content="Terraform vs CDKを言語面(HCLと汎用言語)だけに絞り、既存ノートの主張を並べ直した入口。差は「DSLか汎用言語か」ではなく、記述自由度を言語が決めるか規約に委ねるかに出る。">
+<meta property="og:site_name" content="notes — mizzy.org">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Terraform vs CDKを言語面で比べると、差は記述自由度の所在に出る">
+<meta name="twitter:image" content="https://mizzy.org/notes/ogp/terraform-vs-cdk-language-comparison.png">
+<link rel="stylesheet" href="/notes/notes.css">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+  /* 節ごとの確度と元ノート。このノートは節によって確度が違うので、見出しの直下に置く */
+  .conf {
+    margin: 0 0 var(--space-4);
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+  .conf .epistemic { margin-right: var(--space-1); }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="rule">
+    <a class="home" href="/notes/">notes</a>
+    <span class="spacer"></span>
+    <a href="https://mizzy.org/">mizzy.org</a>
+  </div>
+</header>
+
+<article class="note">
+  <h1>Terraform vs CDKを言語面で比べると、差は記述自由度の所在に出る</h1>
+  <p class="meta">
+    <span class="epistemic interpretation">解釈</span>
+    出典: 既存ノートからの再構成(探索記録の移植ではない)
+    <span class="dates"><time datetime="2026-12-12">2026-12-12</time> 作成<span class="sep">/</span><time datetime="2026-12-12">2026-12-12</time> 更新</span>
+  </p>
+
+  <p>「Terraform vs CDK」を言語面(HCLと、CDKが使う汎用言語)だけに絞ると、既存ノートの主張は一つの対比に集まる。<strong>Terraformは記述自由度を言語が決め、CDKは規約に委ねる。</strong>「専用DSLか汎用言語か」はこの差と強く相関するが、同じ軸ではない。</p>
+
+  <p>このノートは入口であり、新しい主張は足していない。各節は既存ノートの主張を「Terraform対CDK」の向きに並べ直したもので、根拠と但し書きはリンク先にある。確度は節ごとに違うので、節の頭に元ノートの区別(確認済み / 解釈 / 規範)を書く。ここでのCDKはAWS CDKを指す。</p>
+
+  <h2>比べる軸は「DSLか汎用言語か」ではない</h2>
+  <p class="conf">
+    <span class="epistemic verified">確認済み</span>二層の区別とツールの配置 —
+    <a href="/notes/locus-of-descriptive-freedom.html">記述自由度は「言語が決める」か「規約に委ねる」かの二層に分かれる</a><br>
+    <span class="epistemic interpretation">解釈</span>読みやすさの因果 —
+    <a href="/notes/readability-comes-from-the-locus-not-the-language.html">「DSLだから読みやすい」のではない</a>
+  </p>
+
+  <p>記述自由度をどこまで許すかは、<strong>誰が制限するか</strong>で二層に分かれる。</p>
+
+  <div class="scroll narrow">
+    <table class="compare">
+      <thead><tr><th></th><th>Terraform</th><th>CDK</th></tr></thead>
+      <tbody>
+        <tr><td>区分</td><td><strong>言語が決める</strong></td><td><strong>規約に委ねる</strong></td></tr>
+        <tr><td>仕組み</td><td>文法・評価器・型検査で選択肢が制限される</td><td>文法上は何でも書けるが、lint・コードレビュー・社内ガイドラインで縛る</td></tr>
+        <tr><td>ユーザーから見ると</td><td>書けない(文法エラー / 型エラー / 評価エラー)</td><td>書けるが組織内で許されない</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>この二層と記述言語の選択(外部DSL / 汎用言語)は強い相関を持つが、概念的に区別できる別軸である。区別を潰すと誤った因果に落ちる。</p>
+
+  <div class="contrast">
+    <div>
+      <h3>よくある言い方</h3>
+      <p>HCLはDSLだから読みやすい。CDKは汎用言語だから読みにくい。</p>
+    </div>
+    <div class="yes">
+      <h3>既存ノートの読み</h3>
+      <p>読みやすいのは「言語が決める」範囲が広いからで、DSLだからではない。動的なsourceと任意関数を許すDSLを作れば、外部DSLのまま「規約に委ねる」側に落ちる。逆に、汎用言語を選んでも記述自由度を言語側で縛る設計余地は原理的には残っている(実装例は確認されていない)。</p>
+    </div>
+  </div>
+
+  <h2>三つの自由度で並べる</h2>
+  <p class="conf">
+    <span class="epistemic verified">確認済み</span>
+    <a href="/notes/three-freedoms-of-description.html">結果予測性に効く記述自由度は三つに絞れる</a> /
+    <a href="/notes/graph-shape-vs-attribute-value.html">予測可能性はgraph形状と属性値の二側面を持つ</a> /
+    <a href="/notes/ref-four-tool-comparison-matrices.html">Terraform / CDK / Pulumi / Carina比較マトリクス</a>
+  </p>
+
+  <p>結果予測性に直接効く記述自由度は、抽象化の追加・複数量の制御・実装の切替の三つに絞れる。それぞれがgraph形状(どんなリソースがいくつ、どう繋がるか)と属性値(各リソースがどう設定されるか)の両側に効く。</p>
+
+  <div class="scroll narrow">
+    <table class="compare">
+      <thead><tr><th>自由度</th><th>Terraform(言語が決める)</th><th>CDK(規約に委ねる)</th></tr></thead>
+      <tbody>
+        <tr><td>抽象化の追加</td><td>graph側はmodule切り出しのみ。属性値側もユーザー定義関数は書けない(組込み関数 + provider functionのみ)</td><td>graph側はConstructクラス。属性値側はTSの関数 / クラス / 高階関数 / 外部libで自由</td></tr>
+        <tr><td>複数量の制御</td><td>graph側は<code>for_each</code> / <code>count</code> / <code>dynamic</code>、属性値側は<code>for</code>式。どちらも専用構文のみ</td><td>graph側 / 属性値側ともTSの<code>for</code> / <code>map</code> / <code>filter</code>等で自由</td></tr>
+        <tr><td>実装の切替</td><td>graph側は<code>source</code>リテラルのみ。属性値側も組込み関数のみで、計算ロジックを動的に差し替えられない</td><td>graph側は普通のクラス選択、属性値側はホスト言語の関数選択で自由</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Terraformのprovider function(1.8+)はprovider開発者が定義するもので、ユーザーがconfigの中で任意のヘルパー関数を定義する構文はない。</p>
+
+  <p>Terraformは三つとも「言語が決める」、CDKは三つとも「規約に委ねる」で、どちらも一象限に収まる。自由度ごとに別の象限へ落ちるツールもあるので、これは常に成り立つ単純化ではない(<a href="/notes/two-by-two-is-per-freedom.html">ツール=1象限という前提は粗い — 象限は自由度ごとに落ちる</a>、一覧は<a href="/notes/ref-three-freedoms-matrix.html">3自由度サマリ表</a>)。</p>
+
+  <h2>結果予測性は「高い」対「書き方依存」</h2>
+  <p class="conf">
+    <span class="epistemic verified">確認済み</span>各ツールの評価 —
+    <a href="/notes/ref-four-tool-comparison-matrices.html">Terraform / CDK / Pulumi / Carina比較マトリクス</a><br>
+    <span class="epistemic interpretation">解釈</span>因果、監査への影響 —
+    <a href="/notes/readability-comes-from-the-locus-not-the-language.html">「DSLだから読みやすい」のではない</a> /
+    <a href="/notes/abstraction-boundary-opacity.html">抽象化境界の透明性は記述自由度とは独立した軸である</a> /
+    <a href="/notes/attribute-audit-needs-static-values.html">属性値が動的計算だと静的監査が破綻する</a>
+  </p>
+
+  <div class="scroll narrow">
+    <table class="compare">
+      <thead><tr><th>ツール</th><th>コードからの結果予測性(記述自由度に起因する範囲)</th></tr></thead>
+      <tbody>
+        <tr><td>Terraform</td><td><strong>高い</strong>(graph形状・属性値とも<code>for_each</code> / <code>dynamic</code>使用時、およびmodule経由で低下)</td></tr>
+        <tr><td>CDK</td><td><strong>書き方依存</strong>(L1ベタ書きなら高、ループ / 条件 / 継承 / 高階関数を駆使すると低)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>CDKの予測性は「低い」のではなく「書き方依存」という別の性質である。言語が決める範囲が広いと、予測しにくい書き方が文法で書けないので予測性は構造的に高い。規約に委ねると、ベタ書きで予測性を保つことはできるが、抽象化を使った瞬間に落ちる。</p>
+
+  <p>限定が二つある。</p>
+
+  <ul>
+    <li>この議論は<strong>抽象化を経由していない範囲</strong>に限られる。Terraformのmodule、CDKのConstructのどちらも、呼び出した瞬間に呼び出し側から中身が見えなくなる。抽象化境界の透明性は、記述言語や記述自由度の所在とは独立した軸である。</li>
+    <li>属性値の側にも明確な差がある。属性値計算の抽象化自由度は、Terraform(組込み関数のみ)が最も狭く、CDK(高階関数 + クラス継承)が最も広い。属性値が動的計算で決まると、「全S3 Bucketの暗号化設定を機械的に確認する」ような静的監査が成立しなくなる。ただしどこまで壊れるかの経験的検証はされていない。</li>
+  </ul>
+
+  <h2>得るものと失うもの</h2>
+  <p class="conf">
+    <span class="epistemic verified">確認済み</span>
+    <a href="/notes/escape-hatch-tradeoff.html">逃げ道の有無が表現力の上限と組織コストを交換する</a>
+  </p>
+
+  <p>二層は逃げ道の有無という一点でトレードオフを作る。交換されているのは「表現力の上限」と「組織コスト」であり、どちらかが単純に優れているのではない。</p>
+
+  <div class="scroll narrow">
+    <table class="compare">
+      <thead><tr><th></th><th>Terraform(言語が決める)</th><th>CDK(規約に委ねる)</th></tr></thead>
+      <tbody>
+        <tr><td>得るもの</td><td>「読めない書き方」を構造的に書けず、ベテランも新人も同じ表現力に揃う。静的解析・LSP・自動修正ツールが効きやすい。規約を作って教育する組織コストが要らない</td><td>逃げ道がある。何でも書けるので複雑な構成も表現できる。言語のエコシステムと統合され、IDE / デバッガ / テストフレームワークが普通に使える</td></tr>
+        <tr><td>失うもの</td><td>逃げ道がない。<code>dynamic</code>ブロックがlimitedで<code>for_each</code>の制約に苦しみ、結局moduleを切ったり外部スクリプトで生成したりする。言語の表現力がツールの上限を決める</td><td>「読めない書き方」を防げない。lintルール・コードレビュー・オンボーディング教育という規約の維持コストを組織が負担する。表現力の差がチーム内のスキル差として顕在化する</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>グラフを組み立てる段階: 全域的な言語か、任意のプログラムか</h2>
+  <p class="conf">
+    <span class="epistemic interpretation">解釈</span>CDKのcontext lookupの挙動は公式ドキュメントで確認済み —
+    <a href="/notes/two-axis-config-language-genealogy.html">「専用言語か」と「全域か」は独立した二軸である</a> /
+    <a href="/notes/totality-cannot-be-retrofitted.html">全域性は後付けできない</a> /
+    <a href="/notes/empty-quadrant-embedded-total.html">「汎用言語 × 言語が決める」の空席は偶然ではない</a> /
+    <a href="/notes/general-purpose-embedding-tradeoff.html">汎用言語埋め込みとの取引は構造的に対称、価値づけは非対称</a>
+  </p>
+
+  <p>HCLは「全域的な設定記述言語」の系譜(HCL / Starlark / Dhall / CUE)にあり、評価の停止を言語で保証している。CDKは汎用言語への埋め込みで、チューリング完全である。「専用言語かどうか」と「全域的かどうか」は独立した二軸で、専用言語でもチューリング完全なもの(Nix / Pkl)がある。</p>
+
+  <p>CDKでリソースグラフを構築する段階(synth)は、汎用言語の任意のプログラム実行である。無限ループも、ネットワークI/Oも、環境変数や現在時刻への依存も書ける。「グラフ構築は必ず停止する」「同じソースから必ず同じグラフが出る」は言語の定理としては成立せず、プログラマとライブラリの行儀に依存する経験則になる。context lookupはsynthの過程でAWSアカウントの状態を取り込む公式機能で、値が足りないときはCLIがAWSに問い合わせて<code>cdk.context.json</code>に書き、その値を渡してappを再実行する(<a href="https://docs.aws.amazon.com/cdk/v2/guide/context.html">公式ドキュメント</a>)。synthの出力はソースだけの関数ではなく、ソースと<code>cdk.context.json</code>の関数になる。</p>
+
+  <p>これを言語の保証に戻すには汎用言語をサブセット化するしかなく、それはもう別言語を作ることと同じである。</p>
+
+  <p>CDKの側が得ているものもある。TypeScriptの型検査は、グラフを組み立てるメタプログラムに対する本物の項ベース静的型付けであり、関数・クラス・パッケージエコシステムによる抽象化もそのまま使える。ただし元のノートが対比の相手にしているのはCarinaで、Terraformではない。</p>
+
+  <p class="todo">(要確認: 元ノートがCarinaについて書いている「静的段階の値の全数検査」を、Terraformがどこまで持つか。既存ノートはHCLが全域的であることまでしか書いていない)</p>
+
+  <p class="todo">(要確認: 全域性は停止性の話で、再現性(同じソースから同じグラフが出るか)をTerraformについてどこまで言えるかは既存ノートが扱っていない)</p>
+
+  <h2>未知値: unknownフラグか、stringに偽装したTokenか</h2>
+  <p class="conf">
+    <span class="epistemic verified">確認済み</span>表現と型 —
+    <a href="/notes/ref-four-tool-comparison-matrices.html">Terraform / CDK / Pulumi / Carina比較マトリクス</a><br>
+    <span class="epistemic interpretation">解釈</span>CDKの落とし穴を埋め込みの帰結と読むこと —
+    <a href="/notes/unknown-token-output-trilemma.html">未知値の規律と段階分離は三すくみである</a>
+  </p>
+
+  <p>applyまで決まらない値をどう表すかにも差がある。</p>
+
+  <div class="scroll narrow">
+    <table class="compare">
+      <thead><tr><th></th><th>Terraform</th><th>CDK</th></tr></thead>
+      <tbody>
+        <tr><td>unknown値の表現</td><td><code>cty.Value</code> + unknownフラグ。refinements(1.6+)で「unknownだがnonnull」「unknownだが長さ既知」のような部分情報を保持する</td><td>Token。型上はただの<code>string</code>で、synth時に<code>Fn::GetAtt</code>等へ解決される</td></tr>
+        <tr><td>ユーザー側の型</td><td>variableの型システム(limited)</td><td>TSの型(<code>BucketProps</code>等のinterface)。型システムはunknown値を区別しない</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>CDKのTokenは<code>if (vpcId === "...")</code>のような比較に使ってもコンパイルも実行も通り、<code>bucket.bucketArn.split(':')[5]</code>のような文字列操作も呼べてしまう。プレースホルダ文字列への操作として黙って間違った結果を返す。汎用言語に埋め込むと、未知値の意味論をホスト言語の制御フローに守らせる手段がない、ということの帰結である。</p>
+
+  <p class="todo">(要確認: HCLの式の中でunknownがどう伝播し、誤用がどう扱われるか。既存ノートがTerraformについて書いているのは表現(unknownフラグとrefinements)までで、未知値の規律を比べた三すくみの表にTerraformは入っていない)</p>
+
+  <h2>SDKの型は「言語が決める」に数えない</h2>
+  <p class="conf">
+    <span class="epistemic interpretation">解釈</span>
+    <a href="/notes/sdk-types-are-not-language-constraints.html">SDKが型を提供することは言語が制約を課すことではない</a>
+  </p>
+
+  <p>CDKのToken / <code>BucketProps</code>のように、SDKが型を提供する仕組みを「言語が決める」側の実例と数えるのは過大評価である。ホスト言語の型システムの機能をSDKが活用しているだけで、(a)静的型言語であること、(b)ユーザーが型を書く慣習を採用していること、の二条件が揃ったときにしか効かない。文法エラーとして必ず落ちる制約とは強制力が違う。</p>
+
+  <p>したがって「TypeScriptで書けばCDKも型で縛れる」は、上の表でCDKを「言語が決める」側へ動かす理由にならない。</p>
+
+  <h2>設計空間での位置</h2>
+  <p class="conf">
+    <span class="epistemic interpretation">解釈</span>
+    <a href="/notes/empty-quadrant-selection-pressure.html">「外部DSL × 規約に委ねる」が空席なのは淘汰圧の結果である</a> /
+    <a href="/notes/empty-quadrant-embedded-total.html">「汎用言語 × 言語が決める」の空席は偶然ではない</a> /
+    <a href="/notes/adopting-a-language-means-subtracting-from-it.html">既存言語を採用してもフル機能は使わせられない</a>
+  </p>
+
+  <p>記述言語と記述自由度の所在で2×2を作ると、TerraformとCDKは対角に座り、残る二席は空いている。</p>
+
+  <figure>
+    <svg viewBox="0 0 640 240" role="img" aria-label="記述言語と記述自由度の所在の2×2。外部DSL×言語が決めるにTerraform、汎用言語×規約に委ねるにCDKが入り、残る二席は空いている。外部DSL×規約に委ねるは経済的に成立しないため、汎用言語×言語が決めるはホスト言語のサブセット化が要るために空いていることを示す図">
+      <style>
+        .q text { font-family: var(--sans); font-size: 12px; fill: var(--text); }
+        .q .box   { fill: var(--surface); stroke: var(--rule); }
+        .q .empty { fill: none; stroke: var(--rule); stroke-dasharray: 5 4; }
+        .q .ttl { font-size: 13px; font-weight: 600; }
+        .q .dim { fill: var(--faint); font-size: 11px; }
+        .q .ax  { fill: var(--faint); font-size: 12px; }
+        .q .em  { fill: var(--accent); font-size: 11px; }
+      </style>
+      <g class="q">
+        <text class="ax" x="196" y="20" text-anchor="middle">言語が決める</text>
+        <text class="ax" x="452" y="20" text-anchor="middle">規約に委ねる</text>
+        <text class="ax" x="8" y="70">外部DSL</text>
+        <text class="ax" x="8" y="180">汎用言語</text>
+
+        <rect class="box" x="80" y="32" width="232" height="86" rx="4"/>
+        <text class="ttl" x="196" y="60" text-anchor="middle">Terraform</text>
+        <text class="dim" x="196" y="82" text-anchor="middle">専用文法で望ましくない</text>
+        <text class="dim" x="196" y="98" text-anchor="middle">書き方を禁じる</text>
+
+        <rect class="empty" x="336" y="32" width="232" height="86" rx="4"/>
+        <text class="ttl" x="452" y="60" text-anchor="middle">空席</text>
+        <text class="em" x="452" y="82" text-anchor="middle">経済的に成立しないから</text>
+        <text class="em" x="452" y="98" text-anchor="middle">空いている</text>
+
+        <rect class="empty" x="80" y="142" width="232" height="86" rx="4"/>
+        <text class="ttl" x="196" y="170" text-anchor="middle">空席</text>
+        <text class="em" x="196" y="192" text-anchor="middle">ホスト言語のサブセット化が</text>
+        <text class="em" x="196" y="208" text-anchor="middle">要るから空いている</text>
+
+        <rect class="box" x="336" y="142" width="232" height="86" rx="4"/>
+        <text class="ttl" x="452" y="170" text-anchor="middle">CDK</text>
+        <text class="dim" x="452" y="192" text-anchor="middle">何でも書けて、lintと</text>
+        <text class="dim" x="452" y="208" text-anchor="middle">レビューで縛る</text>
+      </g>
+    </svg>
+    <figcaption>縦が記述言語、横が記述自由度の所在。二つの軸は相関するが別の軸で、TerraformとCDKは対角にいる。二つの空席は空いている理由が違う。</figcaption>
+  </figure>
+
+  <p>「外部DSL × 規約に委ねる」は経済的に成立しないから空いている。専用文法を作っておきながら任意の動的選択を許すなら、汎用言語を使う方が経済的だからである。「汎用言語 × 言語が決める」はホスト言語をサブセット化しない限り埋まらない。設計余地としては開いているが、IaC領域での全面実装例は確認できていない。</p>
+
+  <p>既存言語を採ってサブセット化する場合、禁止を表明し続けるコストがホスト言語が生きている限り続く、という読みもある(実在ツールでこのコストがどう現れているかは未確認)。</p>
+
+  <h2>どちらを取るかは規範の問題</h2>
+  <p class="conf">
+    <span class="epistemic normative">規範</span>Carinaの設計上の立場であり、事実の記述ではない
+  </p>
+
+  <p>ここまでは構造の整理で、どちらを取ればどちらを失うかは客観的に書ける。どちらを取るかの判断は、ドメインの性質についての規範的な主張に依存する(<a href="/notes/general-purpose-embedding-tradeoff.html">汎用言語埋め込みとの取引は構造的に対称、価値づけは非対称</a>)。</p>
+
+  <p>既存ノートは「言語が決める」側に立っている。その理由として挙がっているもの:</p>
+
+  <ul>
+    <li>IaCの根本価値は「apply前に結果を見せる」ことにあり、予測可能性は他の判断の基準になる位置にある — <a href="/notes/predictability-is-the-core-value.html">実行前に結果が読めることがIaCの根本価値である</a></li>
+    <li>インフラ記述の主要な読者はレビューアと将来の運用者で、賢い抽象より退屈で逐語的な記述の方が価値が高い — <a href="/notes/boring-verbatim-beats-clever-abstraction.html">IaCでは賢い抽象より退屈で逐語的な記述の方が価値が高い</a></li>
+    <li>IaCが必要とする再利用は検証済みパターンのパラメータ付き合成であって任意計算ではなく、高階関数は「あれば嬉しいが必須ではない」かもしれない — <a href="/notes/bounded-composition-is-enough.html">IaCが必要とする再利用は検証済みパターンのパラメータ付き合成であって任意計算ではない</a> / <a href="/notes/higher-order-functions-unnecessary.html">IaCで高階関数は「あれば嬉しいが必須ではない」かもしれない</a></li>
+    <li>世界を変更する資格情報の傍でnpm / PyPIの任意パッケージが動くことは、それ自体が供給網攻撃の攻撃面である — <a href="/notes/credentials-adjacent-code-is-attack-surface.html">資格情報の傍で任意パッケージが動くこと自体が攻撃面である</a></li>
+  </ul>
+
+  <p>これらはCarinaという専用言語の設計上の賭けとして書かれたもので、Terraformを推す議論として書かれたものではない。反対の立場も同じだけ筋が通りうる(<a href="/notes/about-these-notes-accuracy.html">これらのノートの精度について</a>)。学習コスト、既存人材との適合、エコシステム流通、テスト容易性、IDE統合など、言語選択で重要な軸は他にもある。既存ノートが予測可能性を主軸にしているのは、それが構造的な比較に向くからで、他の軸が重要でないからではない。</p>
+
+  <h2>範囲の外</h2>
+
+  <ul>
+    <li><strong>言語面以外</strong>(実行モデル、state、identity)はここでは扱わない。概観は<a href="/notes/ref-four-tool-comparison-matrices.html">Terraform / CDK / Pulumi / Carina比較マトリクス</a>、個別には<a href="/notes/state-ownership-vs-operational-responsibility.html">stateの「所有」と「運用責任」は分離できる二軸である</a>と<a href="/notes/identity-is-what-the-engine-considers-the-same-resource.html">identityは「何を同一資源と見なすか」の規則であり、stateとは独立軸である</a>にある。graphに至る経路の違い(Terraformは直接出力、CDKはツリーをsynthで変換)は、三つの自由度の比較には直接効かない(<a href="/notes/graph-output-vs-config-data-output.html">構成データ出力DSLとgraph出力DSLはレイヤが違う</a>)。</li>
+    <li><strong>Pulumi</strong>は三つの自由度ではCDKと同じ側だが、未知値では逆の取引をしている。<code>Output&lt;T&gt;</code>で未知値の規律を強めた代わりに、<code>apply()</code>のコールバックがデプロイ中に走る(<a href="/notes/unknown-token-output-trilemma.html">未知値の規律と段階分離は三すくみである</a>、<a href="/notes/preview-does-not-run-the-callback.html">previewはapplyのコールバックを近似しない、実行しない</a>)。</li>
+    <li><strong>cdktf</strong>はAWS CDKとは別のengineへsynthする派生で、複数量の制御にホスト言語とTerraformの<code>for_each</code>の2経路を併用できる(<a href="/notes/ref-three-freedoms-matrix.html">3自由度サマリ表</a>)。</li>
+  </ul>
+
+  <div class="accuracy">
+    <h2>根拠の確度</h2>
+    <p>このノート自体は既存ノートの再構成で、独自の調査はしていない。確認済みと書いた節も、元ノートの確認(調査日は2026-04-26)を引き継いだだけで、今回確かめ直してはいない。それ以降のHCLやCDKの変更は反映していない。</p>
+    <p>元ノートの但し書きのうち、この対比に関わるものをまとめておく。</p>
+    <ul>
+      <li>「Terraformが高階関数なしで長年成立している」「CDKでの高階関数の活用は限定的」は一般知識と印象に基づく観察で、用法の統計的な調査ではない</li>
+      <li>属性値の動的計算が静的監査をどこまで壊すかは、経験的に検証されていない</li>
+      <li>「汎用言語 × 言語が決める」の実装例は、確認できる範囲で存在しないというだけである</li>
+      <li>供給網リスクは一般論で、IaCツール経由の具体的な事故事例は調べていない</li>
+      <li>CDKが実際に何を禁止し、どう表明しているかは未確認(<a href="/notes/open-questions.html">未解決の問い</a>)</li>
+    </ul>
+    <p>本文中の(要確認: …)三つは、既存ノートがCarinaやCDKについては書いているが、Terraformについては書いていない箇所である。対比の片側が埋まっていない。</p>
+  </div>
+
+  <nav class="links">
+    <h2>関連</h2>
+    <ul>
+      <li><a href="/notes/locus-of-descriptive-freedom.html">記述自由度は「言語が決める」か「規約に委ねる」かの二層に分かれる</a></li>
+      <li><a href="/notes/readability-comes-from-the-locus-not-the-language.html">「DSLだから読みやすい」のではない</a></li>
+      <li><a href="/notes/three-freedoms-of-description.html">結果予測性に効く記述自由度は三つに絞れる</a></li>
+      <li><a href="/notes/graph-shape-vs-attribute-value.html">予測可能性はgraph形状と属性値の二側面を持つ</a></li>
+      <li><a href="/notes/two-by-two-is-per-freedom.html">ツール=1象限という前提は粗い — 象限は自由度ごとに落ちる</a></li>
+      <li><a href="/notes/escape-hatch-tradeoff.html">逃げ道の有無が表現力の上限と組織コストを交換する</a></li>
+      <li><a href="/notes/abstraction-boundary-opacity.html">抽象化境界の透明性は記述自由度とは独立した軸である</a></li>
+      <li><a href="/notes/attribute-audit-needs-static-values.html">属性値が動的計算だと静的監査が破綻する</a></li>
+      <li><a href="/notes/sdk-types-are-not-language-constraints.html">SDKが型を提供することは言語が制約を課すことではない</a></li>
+      <li><a href="/notes/unknown-token-output-trilemma.html">未知値の規律と段階分離は三すくみである</a></li>
+      <li><a href="/notes/two-axis-config-language-genealogy.html">「専用言語か」と「全域か」は独立した二軸である</a></li>
+      <li><a href="/notes/totality-cannot-be-retrofitted.html">全域性は後付けできない</a></li>
+      <li><a href="/notes/general-purpose-embedding-tradeoff.html">汎用言語埋め込みとの取引は構造的に対称、価値づけは非対称</a></li>
+      <li><a href="/notes/empty-quadrant-embedded-total.html">「汎用言語 × 言語が決める」の空席は偶然ではない</a></li>
+      <li><a href="/notes/empty-quadrant-selection-pressure.html">「外部DSL × 規約に委ねる」が空席なのは淘汰圧の結果である</a></li>
+      <li><a href="/notes/adopting-a-language-means-subtracting-from-it.html">既存言語を採用してもフル機能は使わせられない</a></li>
+      <li><a href="/notes/predictability-is-the-core-value.html">実行前に結果が読めることがIaCの根本価値である</a></li>
+      <li><a href="/notes/boring-verbatim-beats-clever-abstraction.html">IaCでは賢い抽象より退屈で逐語的な記述の方が価値が高い</a></li>
+      <li><a href="/notes/bounded-composition-is-enough.html">IaCが必要とする再利用は検証済みパターンのパラメータ付き合成であって任意計算ではない</a></li>
+      <li><a href="/notes/higher-order-functions-unnecessary.html">IaCで高階関数は「あれば嬉しいが必須ではない」かもしれない</a></li>
+      <li><a href="/notes/credentials-adjacent-code-is-attack-surface.html">資格情報の傍で任意パッケージが動くこと自体が攻撃面である</a></li>
+      <li><a href="/notes/graph-output-vs-config-data-output.html">構成データ出力DSLとgraph出力DSLはレイヤが違う</a></li>
+      <li><a href="/notes/preview-does-not-run-the-callback.html">previewはapplyのコールバックを近似しない、実行しない</a></li>
+      <li><a href="/notes/state-ownership-vs-operational-responsibility.html">stateの「所有」と「運用責任」は分離できる二軸である</a></li>
+      <li><a href="/notes/identity-is-what-the-engine-considers-the-same-resource.html">identityは「何を同一資源と見なすか」の規則であり、stateとは独立軸である</a></li>
+      <li><a href="/notes/ref-four-tool-comparison-matrices.html">Terraform / CDK / Pulumi / Carina比較マトリクス</a></li>
+      <li><a href="/notes/ref-three-freedoms-matrix.html">3自由度サマリ表</a></li>
+      <li><a href="/notes/about-these-notes-accuracy.html">これらのノートの精度について</a></li>
+      <li><a href="/notes/open-questions.html">未解決の問い</a></li>
+    </ul>
+  </nav>
+
+  <p class="tags">
+    <a href="/notes/#tag-比較">#比較</a>
+    <a href="/notes/#tag-dsl">#dsl</a>
+    <a href="/notes/#tag-iac">#iac</a>
+  </p>
+</article>
+</body>
+</html>
